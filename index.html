@@ -101,7 +101,7 @@ footer p{max-width:46em}footer p+p{margin-top:10px}
 <main>
   <section class="in show">
     <img class="tv" src="tv.jpg" width="1600" height="900" alt="Televizyonda kanal listesi: solda kanal logoları, ortada bakır rengi ipek, sağda canlı yayın">
-    <img class="tel" src="telefon.jpg" width="780" height="1604" alt="Telefonda yayın, arama ve logolarıyla kanal listesi">
+    <img class="tel" src="telefon.jpg" width="780" height="1604" alt="Telefonda yayın, canlı TV, film ve dizi sekmeleri, arama ve kanal listesi">
     <p>Görüntülerdeki kanallar, filmler ve programlar örnektir.</p>
   </section>
 
@@ -109,12 +109,13 @@ footer p{max-width:46em}footer p+p{margin-top:10px}
     <div>
       <h2>Filmler ve diziler afişleriyle</h2>
       <p>Listendeki film ve dizilerin afişlerine göz at, kaldığın yerden devam et. Bölüm bitince sıradaki başlar.</p>
+      <p>Android TV ve Google TV'de bunlar da var:</p>
       <ul>
         <li><b>Arama</b> kanal, film, dizi ve uygulamalara birlikte bakar.</li>
         <li><b>Hatırlatıcı</b> Mola TV açıkken, seçtiğin program başlarken haber verir.</li>
         <li><b>Profiller</b> herkesin favorilerini ve ipek rengini ayrı tutar.</li>
       </ul>
-      <p class="note">Android TV ve Google TV sürümünde. Afişler ve logolar kendi yayın listenden gelir.</p>
+      <p class="note">Filmler, diziler, afişler ve logolar kendi yayın listenden gelir. Listende yoksa görünmez.</p>
     </div>
     <img src="sinema.jpg" width="1600" height="900" loading="lazy" alt="Televizyonda film afişlerinden oluşan Sinema bölümü">
   </section>
@@ -126,7 +127,7 @@ footer p{max-width:46em}footer p+p{margin-top:10px}
       <ol>
         <li>Mola TV'yi önce telefonuna <a href="#indir">indirip kur</a>.</li>
         <li>TV'de <b>Ayarlar &gt; Sistem &gt; Hakkında</b>'ya gir, "Android TV OS derlemesi" satırına 7 kez bas. Geliştirici seçeneklerinden <b>USB hata ayıklama</b>'yı aç.</li>
-        <li>Telefonda Mola TV'deki TV simgesine bas ve televizyonunu seç.</li>
+        <li>Telefonda Mola TV'nin <b>Ayarlar</b> bölümünde <b>Televizyona kur</b>'a gir ve televizyonunu seç.</li>
         <li>TV'deki soruya <b>İzin ver</b> de. İşin bitince hata ayıklamayı kapat.</li>
       </ol>
       <p>Ayar açmak istemezsen TV'ye Play Store'dan <b>Downloader</b>'ı kur ve telefonda yazan kısa adresi gir. Eşleştirme kodu isteyen TV'lerde de bu yolu kullan.</p>
@@ -137,26 +138,42 @@ footer p{max-width:46em}footer p+p{margin-top:10px}
     </div>
   </section>
 
+  <section class="in pair">
+    <div>
+      <h2>Her şeyi kendine göre ayarla</h2>
+      <ul>
+        <li><b>Listeler:</b> kanalları A'dan Z'ye sırala, istemediğin kanal, film ve dizi kategorilerini gizle.</li>
+        <li><b>Ebeveyn kontrolü:</b> seçtiğin kategoriler PIN girilmeden görünmez.</li>
+        <li><b>Altyazı:</b> istersen yayında varsa kendiliğinden açılsın; boyutunu, rengini ve arka planını seç.</li>
+        <li><b>Saat:</b> saat dilimini değiştir, kayan yayın akışını düzelt.</li>
+        <li><b>Geçmiş:</b> izlediğin kanalları, filmleri ve dizileri ayrı ayrı temizle.</li>
+      </ul>
+      <p class="note">Harici oynatıcı seçimi ve uygulamanın kendini güncellemesi yalnızca Android sürümünde.</p>
+    </div>
+    <img src="ayarlar.jpg" width="1600" height="900" loading="lazy" alt="Televizyonda Mola TV ayarları: listeler, ebeveyn kontrolü, oynatıcı, altyazı, geçmiş ve görünüm">
+  </section>
+
   <section class="in" id="indir">
     <h2>Cihazına indir</h2>
     <p class="lead">Bunlar test sürümleri ve gerçek televizyonlarda henüz denenmedi. Android, Play Store dışından geldiği için uyarı verebilir.</p>
 
     <article class="get" data-for="android">
       <h3>Android TV, Google TV, telefon ve tablet</h3>
-      <p>Sürüm 0.6.0, Android 7 ve üzeri. Televizyonda ana ekran ve oynatıcı, telefonda oynatıcı. APK, 2,9 MB.</p>
-      <a class="btn main" href="https://github.com/moris545454/mola-tv/releases/download/v0.6.0/MolaTV-Android-0.6.0.apk">Android için indir</a>
+      <p>Sürüm 0.9.0, Android 7 ve üzeri. Televizyonda ana ekran ve oynatıcı, telefonda oynatıcı. APK, 3,1 MB.</p>
+      <a class="btn main" href="https://github.com/moris545454/mola-tv/releases/download/v0.9.0/MolaTV-Android-0.9.0.apk">Android için indir</a>
       <details><summary>Nasıl kurulur?</summary><ol>
         <li><b>Telefon ve tablet:</b> İndirdiğin dosyayı aç. Android sorarsa tarayıcına yükleme izni ver.</li>
         <li><b>Televizyon, telefondan:</b> <a href="#telefondan">Adımlar burada</a>.</li>
         <li><b>Televizyon, USB bellekle:</b> Dosyayı belleğe kopyala ve TV'deki bir dosya yöneticisiyle aç. Uyarı çıkarsa dosya yöneticisine izin ver.</li>
         <li>Ev tuşunun Mola TV'yi açması için uygulamada <b>Ayarlar &gt; Ana ekran</b>'ı seç.</li>
+        <li><b>Güncelleme:</b> Eski sürümün üstüne kur, listelerin silinmez. 0.9.0'dan sonra yeni sürümleri <b>Ayarlar &gt; Şimdi güncelle</b>'den alabilirsin.</li>
       </ol></details>
     </article>
 
     <article class="get" data-for="lg">
       <h3>LG televizyon</h3>
-      <p>Sürüm 0.4.0, yalnızca canlı TV oynatıcısı. webOS 3 ve üzeri, yaklaşık 2016 sonrası modeller. IPK, 1,3 MB.</p>
-      <a class="btn main" href="https://github.com/moris545454/mola-tv/releases/download/v0.6.0/MolaTV-LG-0.4.0.ipk">LG için indir</a>
+      <p>Sürüm 0.9.0, canlı TV, film ve dizi oynatıcısı. webOS 3 ve üzeri, yaklaşık 2016 sonrası modeller. IPK, 1,3 MB.</p>
+      <a class="btn main" href="https://github.com/moris545454/mola-tv/releases/download/v0.9.0/MolaTV-LG-0.9.0.ipk">LG için indir</a>
       <details><summary>Nasıl kurulur?</summary><ol>
         <li><a href="https://webostv.developer.lge.com/">LG geliştirici sitesinde</a> ücretsiz bir hesap aç.</li>
         <li>TV'de LG Content Store'dan <b>Developer Mode</b> uygulamasını kur ve hesabınla gir. <b>Dev Mode Status</b> ile <b>Key Server</b>'ı aç.</li>
@@ -168,8 +185,8 @@ footer p{max-width:46em}footer p+p{margin-top:10px}
 
     <article class="get" data-for="samsung">
       <h3>Samsung televizyon</h3>
-      <p>Sürüm 0.4.0, yalnızca canlı TV oynatıcısı. Tizen 3 ve üzeri, yaklaşık 2017 sonrası modeller. Geliştiriciler için: dosya imzasızdır, doğrudan kurulmaz. WGT, 0,7 MB.</p>
-      <a class="btn quiet" href="https://github.com/moris545454/mola-tv/releases/download/v0.6.0/MolaTV-Samsung-0.4.0-imzasiz.wgt">Samsung için indir</a>
+      <p>Sürüm 0.9.0, canlı TV, film ve dizi oynatıcısı. Tizen 3 ve üzeri, yaklaşık 2017 sonrası modeller. Geliştiriciler için: dosya imzasızdır, doğrudan kurulmaz. WGT, 0,8 MB.</p>
+      <a class="btn quiet" href="https://github.com/moris545454/mola-tv/releases/download/v0.9.0/MolaTV-Samsung-0.9.0-imzasiz.wgt">Samsung için indir</a>
       <details><summary>Nasıl kurulur?</summary><ol>
         <li>Samsung'un geliştirici aracı Tizen Studio'yu kur ve kendi Samsung hesabınla <a href="https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html">bir sertifika oluştur</a>.</li>
         <li>Dosyayı bu sertifikayla imzala.</li>
@@ -179,7 +196,7 @@ footer p{max-width:46em}footer p+p{margin-top:10px}
 
     <article class="get" data-for="web">
       <h3>iPhone, Mac ve Windows</h3>
-      <p>Canlı TV oynatıcısı, kurulum gerekmez, tarayıcıda açılır. iPhone'da Safari'nin <b>Paylaş</b> menüsünden ana ekrana ekleyebilirsin.</p>
+      <p>Canlı TV, film ve dizi oynatıcısı. Kurulum gerekmez, tarayıcıda açılır. iPhone'da Safari'nin <b>Paylaş</b> menüsünden ana ekrana ekleyebilirsin.</p>
       <a class="btn main" href="uygulama/">Tarayıcıda aç</a>
     </article>
   </section>
