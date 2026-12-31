@@ -1,28 +1,20 @@
 # Mola TV
 
-Android TV, Google TV, Android telefon ve tablet için ana ekran ve IPTV oynatıcı. Bu bir test sürümüdür.
+Kendi yayın listeni televizyonda, telefonda ve bilgisayarda izlemek için IPTV oynatıcı. Bu bir test sürümüdür.
 
-**[Son sürümü indir](https://github.com/moris545454/mola-tv/releases/latest)**
+**[Siteyi aç](https://moris545454.github.io/mola-tv/)**: tarayıcıda kullan veya cihazın için indir.
 
-## Nerede çalışır?
+| Cihaz | Dosya |
+| --- | --- |
+| Android 7+ televizyon, kutu, telefon ve tablet | `MolaTV-Android-0.3.1.apk` |
+| LG televizyon, webOS 3+ | `MolaTV-LG-0.4.0.ipk` |
+| Samsung televizyon, Tizen 3+ | `MolaTV-Samsung-0.4.0-imzasiz.wgt`, önce kendi sertifikanla imzalaman gerekir |
+| iPhone, Mac, Windows | [Tarayıcıda aç](https://moris545454.github.io/mola-tv/uygulama/) |
 
-- Android 7 ve üzeri Android TV / Google TV'li televizyonlar ve kutular
-- Android 7 ve üzeri telefon ve tabletler
-- LG webOS, Samsung Tizen, Roku, Apple TV ve iPhone'da çalışmaz.
+Dosyalar [son sürümde](https://github.com/moris545454/mola-tv/releases/latest), kurulum adımları sitede. Gerçek televizyonlarda henüz denenmedi. Roku, Apple TV ve VIDAA'da çalışmaz.
 
-Şimdiye kadar yalnızca emülatörde denendi.
+## Yayın listesi
 
-## Kurulum
+Uygulamanın içinde hazır kanal yoktur. İzleme hakkın olan kendi listeni eklersin: M3U bağlantısı, M3U dosyası veya hesap.
 
-**Telefon:** APK'yı indir ve aç. Android sorarsa tarayıcına yükleme izni ver.
-
-**TV:** APK'yı USB belleğe kopyala, TV'de bir dosya yöneticisiyle aç. "Bilinmeyen kaynak" uyarısı çıkarsa dosya yöneticisine izin ver.
-
-Uygulama cihazda **Canlı TV** adıyla görünür. TV'de ayrıca ana ekran uygulaması **Vitrin** de çıkar.
-
-## Yayın listesi ekleme
-
-Uygulamanın içinde hazır kanal yoktur. İzleme hakkın olan kendi yayın listeni eklersin: M3U bağlantısı, M3U dosyası veya hesap.
-
-- **Telefon:** Kaynaklar sayfasından ekle.
-- **TV:** Ekrandaki QR kodunu aynı ağdaki telefonla okut.
+Tarayıcı bu sitede yalnızca https ile başlayan listeleri ve yayınları açar. Diğerleri için uygulamayı indir.
