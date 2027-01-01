@@ -1,7 +1,7 @@
 // Mola TV for LG (webOS), Samsung (Tizen) and browsers: state, player, remote, touch and pages.
 (function () {
   'use strict';
-  var VERSION = '0.13.5', $ = function (id) { return document.getElementById(id); };
+  var VERSION = '0.13.6', $ = function (id) { return document.getElementById(id); };
   function keep(key, value) { try { if (value === undefined) return JSON.parse(localStorage.getItem('mola.' + key)); localStorage.setItem('mola.' + key, JSON.stringify(value)); } catch (e) { return null; } }
   var O = keep('options') || {}, TR = O.language ? O.language === 'tr' : /^tr/i.test(navigator.language || 'tr'), LOCALE = TR ? 'tr' : O.language ? 'en-GB' : [];
   var T = TR ? {
@@ -428,6 +428,7 @@
     if (next === 'full') wake();
     if (next === 'sources') openSources(); else $('sources').hidden = true;
     if (next === 'settings') settings.enter(what);
+    if (next === 'list') return toShelves();
     show();
   }
   function choose(i) {
@@ -447,7 +448,17 @@
     if (i === at && playing && keyOf(playing) === keyOf(list[i])) { if (state === 'failed') { tries = 0; form = 0; open(); } else go('full'); return; }
     var d = i >= at ? 1 : -1; at = i; tune(list[i], d, true);
   }
-  function toShelves() { inShelves = true; var all = shelves(); shelfAt = 0; all.forEach(function (s, i) { if (s.kind === shelf.kind && s.name === shelf.name) shelfAt = i; }); gust = .6; show(); }
+  function toShelves() {
+    inShelves = true;
+    var all = shelves(), group = playing && playing.group || '', match = -1, first = -1;
+    all.forEach(function (s, i) {
+      if (s.kind === 'group' && first < 0) first = i;
+      if (s.kind === 'group' && s.name === group) match = i;
+      if (shelf.kind !== 'all' && s.kind === shelf.kind && s.name === shelf.name) match = i;
+    });
+    shelfAt = match >= 0 ? match : first >= 0 ? first : 0;
+    gust = .6; show();
+  }
   function begin() { go(!has() ? 'sources' : O.starts && playing ? 'full' : 'list'); }
   function quit() { if (isTizen) try { tizen.application.getCurrentApplication().exit(); } catch (e) { /* stays */ } else if (isTv) window.close(); }
 
@@ -502,9 +513,9 @@
     if (mode === 'list') {
       if (k === 'up') move(-1); else if (k === 'down') move(1);
       else if (k === 'left') { if (!inShelves) toShelves(); }
-      else if (k === 'right') { if (inShelves) { inShelves = false; show(); } }
+      else if (k === 'right') { if (inShelves) choose(shelfAt); }
       else if (k === 'ok') { if (inShelves) choose(shelfAt); else if (list.length) choose(at); }
-      else if (inShelves) { inShelves = false; show(); } else quit();
+      else if (inShelves) { if (playing) go('full'); else quit(); } else toShelves();
     } else if (mode === 'full') {
       if (k === 'up') zap(-1); else if (k === 'down') zap(1);
       else if (k === 'back') { if (panel && !video.paused) { panel = false; show(); } else go('list'); }
@@ -676,7 +687,7 @@
     flag('hello', mode === 'hello' && !tall); flag('browse', isList); flag('info', isList && !!c && !inShelves && !menu); body.classList[carried ? 'add' : 'remove']('carry'); flag('panel', panel && state !== 'failed' && !!playing && (mode === 'full' || (tall && mode !== 'cinema'))); flag('clock', isList || (mode === 'full' && panel));
     $('greeting').textContent = T.hello[h < 5 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3]; $('bigclock').textContent = $('clock').textContent = hours(now);
     $('date').textContent = now.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', timeZone: O.zone || undefined });
-    $('shelf').textContent = menu ? menu.title : inShelves ? '' : shelfTitle(); $('shelf').style.display = inShelves && !touch && !menu ? 'none' : ''; if (inShelves && touch && !menu) $('shelf').textContent = T.back;
+  $('shelf').textContent = menu ? menu.title : inShelves ? (TR ? 'Kanal kategorileri' : 'Channel categories') : shelfTitle(); $('shelf').style.display = ''; if (inShelves && touch && !menu) $('shelf').textContent = T.back;
     $('hint').textContent = menu ? T.hintmenu : carried ? T.hintcarry : inShelves ? T.hintgroups : (hasFilms() ? T.hintfilms : T.hint) + T.hinthold;
     if (isList && !drag) names(menu ? menuAt : inShelves ? shelfAt : at);
     var line = 1;
