@@ -37,23 +37,27 @@
       // A page that was itself loaded safely may not ask for unsafe addresses
       if (location.protocol === 'https:' && /^http:/i.test(url)) return fail(problem('mixed'));
       var x = new XMLHttpRequest(), tooLarge = false;
-      try { x.open('GET', url); } catch (e) { return fail(problem('address')); }
+      // At home a computer fetches what a server does not hand to a browser. The address may hold a password, so it goes in the body.
+      var home = !!window.MolaHome && hostOf(url) !== location.hostname;
+      try { x.open(home ? 'POST' : 'GET', home ? '/al' : url); } catch (e) { return fail(problem('address')); }
+      if (home) x.setRequestHeader('X-Mola', '1');
       x.timeout = 45000;
       if (packed) x.responseType = 'arraybuffer';
       if (limit) x.onprogress = function (e) { if (e.loaded > limit) { tooLarge = true; x.abort(); } };
       x.onabort = function () { fail(problem(tooLarge ? 'large' : 'unreachable')); };
       x.ontimeout = function () { fail(problem('unreachable')); };
       // The browser does not tell a dead address from one that refuses web pages
-      x.onerror = function () { fail(problem(/^https?:$/.test(location.protocol) && hostOf(url) !== location.hostname ? 'blocked' : 'unreachable')); };
+      x.onerror = function () { fail(problem(!home && /^https?:$/.test(location.protocol) && hostOf(url) !== location.hostname ? 'blocked' : 'unreachable')); };
       x.onload = function () {
         if (x.status === 401 || x.status === 403) return fail(problem('refused'));
         if (x.status === 404 || x.status === 410) return fail(problem('missing'));
         if (x.status && (x.status < 200 || x.status > 299)) return fail(problem('unreachable'));
         var type = x.getResponseHeader('Content-Type') || '';
-        if (x.responseURL && hostOf(x.responseURL) !== hostOf(url) && /^text\/html/i.test(type)) return fail(problem('diverted'));
+        var came = home ? (x.getResponseHeader('X-Host') || '').toLowerCase() : hostOf(x.responseURL);
+        if (came && came !== hostOf(url) && /^text\/html/i.test(type)) return fail(problem('diverted'));
         done(packed ? x.response : x.responseText);
       };
-      x.send();
+      x.send(home ? url : null);
     });
   }
 

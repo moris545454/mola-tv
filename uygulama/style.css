@@ -34,6 +34,8 @@ body.touch #shelf{background:#1b1a35;color:#c3c0d2;font-size:14px;padding:12px 1
 #names{position:absolute;left:0;top:0;width:150%;height:100%;-webkit-mask-image:linear-gradient(transparent 13%,#000 24%,#000 82%,transparent 91%);mask-image:linear-gradient(transparent 13%,#000 24%,#000 82%,transparent 91%)}
 .name{position:absolute;left:11.2rem;top:-5rem;height:10rem;line-height:10rem;font-size:7.4rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-transform-origin:0 50%;transform-origin:0 50%;transition:transform .28s cubic-bezier(.2,.7,.2,1),opacity .28s;will-change:transform;cursor:pointer}
 #mark{position:absolute;left:8rem;top:45.2%;width:.6rem;height:7.7%;border-radius:.3rem;background:#f7f5fa}
+body.carry #mark:before,body.carry #mark:after{position:absolute;left:-3.6rem;color:#f3bda4;font-size:2.8rem;content:"\25B2";top:-1rem}
+body.carry #mark:after{content:"\25BC";top:auto;bottom:-1rem}
 #hint{position:absolute;left:11.2rem;bottom:3.6%;font-size:2.6rem;color:#c3c0d2;white-space:nowrap;text-shadow:0 0 1.4rem rgba(4,4,18,.9)}
 body.touch #hint{display:none}
 
@@ -68,6 +70,46 @@ body.touch #hint{display:none}
 #panel.notime .foot .live{margin-left:0}
 #panel .foot .next{-webkit-flex:1;flex:1;text-align:center;color:#c3c0d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3rem}
 #number{left:0;right:0;top:8%;text-align:center;font-size:9rem;font-weight:900;text-shadow:0 0 2rem #0b0b20}
+
+/* ---- why is it freezing */
+#why{position:absolute;left:50%;top:58%;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#f7f5fa;color:#2a1a28;font-size:3.2rem}
+body.list #why{left:70%}
+/* The words under it would show through */
+body.examining #status,body.examining #why,body.examining #panel,body.examining #info,body.examining #browse,body.examining #hello,body.examining #number{visibility:hidden}
+#health{position:fixed;z-index:5;left:0;top:0;right:0;bottom:0;overflow:auto;background:linear-gradient(rgba(6,6,24,.2) 10%,rgba(6,6,24,.85) 34%,rgba(6,6,24,.96))}
+#health .page{min-height:100%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:flex-end;justify-content:flex-end;padding:0 11.2rem 3rem}
+#healthclose{position:absolute;right:11.2rem;top:5%;width:9rem;height:9rem;border-radius:50%;background:rgba(62,59,84,.9);padding:2.3rem}
+#healthname{font-size:3.6rem;margin-bottom:1rem}
+#health .words{border-left:.6rem solid #f7f5fa;border-radius:.3rem;margin-left:-3.2rem;padding-left:2.6rem}
+#healthtitle{font-size:8rem;line-height:1.15}
+#healthtitle.bad{color:#ffb4a6}
+#healthabout{font-size:3.4rem;color:#c3c0d2;max-width:130rem}
+#healththread{display:block;width:100%;height:17rem;margin-top:1rem;-webkit-flex-shrink:0;flex-shrink:0}
+#healthneed{font-size:2.4rem;color:#c3c0d2}
+#healthfigures{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:3rem}
+#healthfigures>div{width:25%}
+#healthfigures p{font-size:2.8rem;color:#c3c0d2}
+#healthfigures b{display:block;font-size:5.8rem;font-weight:900}
+#health .acts{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;margin-top:2rem}
+#healthagain{background:#f7f5fa;color:#2a1a28;font-size:3rem}
+#healthhint,#healthdata{font-size:2.4rem;color:#c3c0d2}
+body.small #health{background:rgba(6,6,24,.94);font-size:14px}
+body.small #health .page{-webkit-justify-content:flex-start;justify-content:flex-start;padding:14px 20px 24px}
+body.small #healthclose{position:static;-webkit-align-self:flex-end;align-self:flex-end;width:44px;height:44px;padding:11px;-webkit-flex-shrink:0;flex-shrink:0}
+body.small #healthname{font-size:15px;margin:-34px 0 14px}
+body.small #health .words{border:0;margin:0;padding:0}
+body.small #healthtitle{font-size:24px;line-height:1.25}
+body.small #healthabout{font-size:15px;margin-top:6px}
+body.small #healththread{height:90px;margin-top:10px}
+body.small #healthneed,body.small #healthhint,body.small #healthdata{font-size:12px}
+body.small #healthfigures{margin-top:10px}
+body.small #healthfigures>div{width:50%;margin-bottom:8px}
+body.small #healthfigures p{font-size:12px}
+body.small #healthfigures b{font-size:23px}
+body.small #health .acts{margin:4px 0 10px}
+body.small #healthagain{font-size:15px}
+body.tall #health{top:56.25vw;top:calc(56.25vw + env(safe-area-inset-top,0px));background:#0b0b20}
+body.tall #why{top:72%;font-size:13px}
 
 /* ---- adding a source */
 #sources{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(9,9,26,.94);overflow:auto;-webkit-overflow-scrolling:touch;font-size:3rem}

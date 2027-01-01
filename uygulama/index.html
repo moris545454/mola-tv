@@ -35,6 +35,7 @@
   <section id="panel">
     <div class="words"><p class="label"></p><h2 class="title"></h2></div>
     <div id="buttons">
+      <button data-do="health"><svg viewBox="0 0 24 24"><path d="M3 12.500h3.500l2.500-6 4 11.500 2.800-8 1.700 2.500h3.500"/></svg></button>
       <button data-do="list"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <button data-do="star"><svg viewBox="0 0 24 24"><path d="M12 4l2.500 5.100 5.600.8-4 3.900.9 5.600-5-2.600-5 2.600.9-5.600-4-3.900 5.600-.8z"/></svg></button>
       <button data-do="prev"><svg viewBox="0 0 24 24"><path d="M17.500 6.500v11l-8-5.500zM6.500 6.500v11"/></svg></button>
@@ -55,8 +56,21 @@
     <div class="line"><span id="reelfrom"></span><span id="reeltrack"><span class="track"><i id="reelline"></i></span></span><span id="reelto"></span></div>
     <div id="reelmore"><button class="pill"></button><button class="pill"></button><button class="pill"></button></div>
   </section>
+  <button id="why" class="pill" hidden></button>
   <p id="number"></p>
 </div>
+<section id="health" hidden>
+  <div class="page">
+    <button id="healthclose"><svg viewBox="0 0 24 24"><path d="M14.500 6l-6 6 6 6"/></svg></button>
+    <p id="healthname" class="label"></p>
+    <div class="words"><h2 id="healthtitle" role="status"></h2><p id="healthabout"></p></div>
+    <canvas id="healththread" aria-hidden="true"></canvas>
+    <p id="healthneed"></p>
+    <div id="healthfigures"><div><p></p><b></b></div><div><p></p><b></b></div><div><p></p><b></b></div><div><p></p><b></b></div></div>
+    <div class="acts"><button id="healthagain" class="pill"></button><p id="healthhint"></p></div>
+    <p id="healthdata"></p>
+  </div>
+</section>
 <section id="below">
   <div id="now"><div><p class="label"></p><h2 class="title"></h2></div><button id="nowstar" data-do="star"><svg viewBox="0 0 24 24"><path d="M12 4l2.500 5.100 5.600.8-4 3.900.9 5.600-5-2.600-5 2.600.9-5.600-4-3.900 5.600-.8z"/></svg></button>
     <div class="time"><span class="from"></span><span class="track"><i></i></span><span class="to"></span></div><p class="next"></p></div>
@@ -109,6 +123,7 @@
 <script src="silk.js"></script>
 <script src="cinema.js"></script>
 <script src="settings.js"></script>
+<script src="health.js"></script>
 <script src="ornek.js"></script>
 <script src="app.js"></script>
 </body>

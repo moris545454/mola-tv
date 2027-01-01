@@ -1,12 +1,12 @@
 // Mola TV for LG (webOS), Samsung (Tizen) and browsers: state, player, remote, touch and pages.
 (function () {
   'use strict';
-  var VERSION = '0.9.0', $ = function (id) { return document.getElementById(id); };
+  var VERSION = '0.11.0', $ = function (id) { return document.getElementById(id); };
   function keep(key, value) { try { if (value === undefined) return JSON.parse(localStorage.getItem('mola.' + key)); localStorage.setItem('mola.' + key, JSON.stringify(value)); } catch (e) { return null; } }
   var O = keep('options') || {}, TR = O.language ? O.language === 'tr' : /^tr/i.test(navigator.language || 'tr'), LOCALE = TR ? 'tr' : O.language ? 'en-GB' : [];
   var T = TR ? {
-    all: 'Tüm kanallar', fav: 'Favoriler', recent: 'Son izlenenler', setname: 'Ayarlar', allhidden: 'Bütün kategoriler gizli', allhiddenhelp: 'Ayarlar bölümünden yeniden gösterebilirsin.', src: 'Kaynaklar', addsrc: 'Kaynak ekle', hint: '◀ Gruplar · OK Tam ekran', hintgroups: 'OK Aç · Geri: kanallar', loading: 'Yayın açılıyor…',
-    failed: 'Bu kanal şu an açılmıyor', failedhelp: 'Yeniden denemek için OK, ya da başka bir kanal seç.', failedtouch: 'Yeniden denemek için dokun.', failedweb: 'Yayın http ile geliyor, tarayıcı bunu bu sayfada açmaz. TV veya Android uygulamasında açılır.', webnote: 'Tarayıcıda yalnızca https ile başlayan listeler ve yayınlar açılır. Diğerleri için uygulamayı indir.', sample: 'Örnek kanallarla dene', nofav: 'Henüz favorin yok', live: 'CANLI', paused: 'DURAKLATILDI', unmute: 'Sesi açmak için dokun',
+    presets: ['Spor', 'Haber', 'Film', 'Dizi', 'Çocuk', 'Belgesel', 'Müzik', 'Ulusal'], filein: 'Kategoriye koy', sort: 'Sırasını değiştir', up: 'Yukarı taşı', down: 'Aşağı taşı', unfiled: 'Kategorisiz', which: 'Hangi kategoriye?', newfolder: '+ Yeni kategori', foldername: 'Kategori adı', rename: 'Adını değiştir', removefolder: 'Kategoriyi sil', sure: 'Emin misin?', keepit: 'Vazgeç', nofolder: 'Bu kategori boş', nofolderhelp: 'Eklemek için kanalda OK tuşunu basılı tut.', hintmenu: '▲▼ Seç · OK Onayla · Geri: vazgeç', hintcarry: '▲▼ Yerini değiştir · OK Bırak', hinthold: ' · OK basılı: favori, kategori', all: 'Tüm kanallar', fav: 'Favoriler', recent: 'Son izlenenler', setname: 'Ayarlar', allhidden: 'Bütün kategoriler gizli', allhiddenhelp: 'Ayarlar bölümünden yeniden gösterebilirsin.', src: 'Kaynaklar', addsrc: 'Kaynak ekle', hint: '◀ Gruplar · OK Tam ekran', hintgroups: 'OK Aç · Geri: kanallar', loading: 'Yayın açılıyor…',
+    failed: 'Bu kanal şu an açılmıyor', failedhelp: 'Yeniden denemek için OK, ya da başka bir kanal seç.', failedwhy: 'Yeniden denemek için OK, nedeni için ▶, ya da başka bir kanal seç.', failedtouch: 'Yeniden denemek için dokun.', failedweb: 'Yayın http ile geliyor, tarayıcı bunu bu sayfada açmaz. TV veya Android uygulamasında açılır.', homenote: 'Listeni telefondan gönder: aynı Wi-Fi\'da # adresini aç.', webnote: 'Tarayıcıda yalnızca https ile başlayan listeler ve yayınlar açılır. Diğerleri için uygulamayı indir.', sample: 'Örnek kanallarla dene', nofav: 'Henüz favorin yok', live: 'CANLI', paused: 'DURAKLATILDI', unmute: 'Sesi açmak için dokun',
     list: 'Kanallar', star: 'Favorilere ekle', unstar: 'Favorilerden çıkar', prev: 'Önceki kanal', pause: 'Duraklat', play: 'Devam et', next: 'Sonraki kanal', search: 'Kanal ara', back: 'Geri', sure: 'Emin misin?', del: 'Sil', refresh: 'Yenile', channels: 'kanal',
     link: 'Bağlantı', account: 'Hesap', file: 'Dosya', flink: 'M3U bağlantısı', fserver: 'Sunucu adresi', fuser: 'Kullanıcı adı', fpass: 'Şifre', ffile: 'M3U dosyası', fname: 'Kaynağın adı (isteğe bağlı)', add: 'Ekle', adding: 'Kanallar alınıyor…', ready: 'hazır', nonet: 'Liste alınamadı',
     livetv: 'Canlı TV', films: 'Filmler', series: 'Diziler', film: 'film', serie: 'dizi', hintfilms: '◀ Filmler, diziler, gruplar · OK Tam ekran', findfilm: 'Film ya da dizi ara', goon: 'Devam et', mine: 'Listem', addmine: 'Listeme ekle', unmine: 'Listemden çıkar', every: 'Tümü', others: 'Diğer', minutes: 'dk', watch: 'Oynat', restart: 'Baştan başlat', season: 'sezon', episode: 'bölüm', s: 'S', b: 'B', nextep: 'Sonraki bölüm', sound: 'Ses', subs: 'Altyazı', off: 'kapalı',
@@ -14,8 +14,8 @@
     hello: ['İyi geceler', 'Günaydın', 'İyi günler', 'İyi akşamlar'],
     e: { address: 'Bu adres doğru görünmüyor.', unreachable: 'Bu adrese ulaşılamadı.', blocked: 'Adrese ulaşılamadı. Adres yanlış olabilir ya da sunucu tarayıcıdan açılmaya izin vermiyordur; TV uygulamasında yine de açılabilir.', mixed: 'Tarayıcı bu sayfadan http ile başlayan adresleri açmaz. https adresi dene ya da TV uygulamasını kullan.', refused: 'Sunucu izin vermedi.', missing: 'Bu adreste liste yok.', diverted: 'Bağlantı başka bir sayfaya yönlendirildi. İnternet sağlayıcın bu adresi engelliyor olabilir.', notalist: 'Bu bir kanal listesi değil.', empty: 'Listede kanal ya da film yok.', account: 'Kullanıcı adı ya da şifre kabul edilmedi.', large: 'Liste çok büyük.' },
   } : {
-    all: 'All channels', fav: 'Favourites', recent: 'Recent', setname: 'Settings', allhidden: 'All categories are hidden', allhiddenhelp: 'You can show them again in Settings.', src: 'Sources', addsrc: 'Add a source', hint: '◀ Groups · OK Full screen', hintgroups: 'OK Open · Back: channels', loading: 'Opening the channel…',
-    failed: 'This channel does not open now', failedhelp: 'Press OK to try again, or choose another channel.', failedtouch: 'Tap to try again.', failedweb: 'This channel comes over http, which the browser does not open on this page. The TV and Android apps do.', webnote: 'The browser only opens lists and channels that start with https. Get the app for the others.', sample: 'Try sample channels', nofav: 'No favourites yet', live: 'LIVE', paused: 'PAUSED', unmute: 'Tap for sound',
+    presets: ['Sports', 'News', 'Movies', 'Series', 'Kids', 'Documentary', 'Music', 'National'], filein: 'Put in a category', sort: 'Change its place', up: 'Move up', down: 'Move down', unfiled: 'No category', which: 'Which category?', newfolder: '+ New category', foldername: 'Category name', rename: 'Rename', removefolder: 'Delete category', sure: 'Are you sure?', keepit: 'Keep it', nofolder: 'This category is empty', nofolderhelp: 'Hold OK on a channel to add it here.', hintmenu: '▲▼ Choose · OK Confirm · Back: cancel', hintcarry: '▲▼ Move · OK Drop', hinthold: ' · Hold OK: favourite, category', all: 'All channels', fav: 'Favourites', recent: 'Recent', setname: 'Settings', allhidden: 'All categories are hidden', allhiddenhelp: 'You can show them again in Settings.', src: 'Sources', addsrc: 'Add a source', hint: '◀ Groups · OK Full screen', hintgroups: 'OK Open · Back: channels', loading: 'Opening the channel…',
+    failed: 'This channel does not open now', failedhelp: 'Press OK to try again, or choose another channel.', failedwhy: 'OK tries again, ▶ tells why, or choose another channel.', failedtouch: 'Tap to try again.', failedweb: 'This channel comes over http, which the browser does not open on this page. The TV and Android apps do.', homenote: 'Send your list from the phone: open # on the same Wi-Fi.', webnote: 'The browser only opens lists and channels that start with https. Get the app for the others.', sample: 'Try sample channels', nofav: 'No favourites yet', live: 'LIVE', paused: 'PAUSED', unmute: 'Tap for sound',
     list: 'Channels', star: 'Add to favourites', unstar: 'Remove from favourites', prev: 'Previous channel', pause: 'Pause', play: 'Resume', next: 'Next channel', search: 'Search channels', back: 'Back', sure: 'Are you sure?', del: 'Delete', refresh: 'Refresh', channels: 'channels',
     link: 'Link', account: 'Account', file: 'File', flink: 'M3U link', fserver: 'Server address', fuser: 'User name', fpass: 'Password', ffile: 'M3U file', fname: 'Name of the source (optional)', add: 'Add', adding: 'Getting the channels…', ready: 'ready', nonet: 'The list did not load',
     livetv: 'Live TV', films: 'Films', series: 'Series', film: 'films', serie: 'series', hintfilms: '◀ Films, series, groups · OK Full screen', findfilm: 'Search films and series', goon: 'Continue', mine: 'My list', addmine: 'Add to my list', unmine: 'Remove from my list', every: 'All', others: 'Other', minutes: 'min', watch: 'Play', restart: 'From the start', season: 'season', episode: 'episode', s: 'S', b: 'E', nextep: 'Next episode', sound: 'Sound', subs: 'Subtitles', off: 'off',
@@ -50,11 +50,150 @@
     });
   }
 
-  var sources = keep('sources') || [], favorites = keep('favorites') || {}, recent = keep('recent') || [], loaded = {}, unlocked = false;
+  var sources = keep('sources') || [], recent = keep('recent') || [], loaded = {}, unlocked = false;
   var channels = [], list = [], groups = [], shelf = { kind: 'all' }, query = '', at = 0, shelfAt = 0, guide = {};
-  var mode = 'hello', inShelves = false, playing = null, panel = false, panelUntil = 0, button = 3, ready = false;
+  var mode = 'hello', inShelves = false, playing = null, panel = false, panelUntil = 0, button = 4, ready = false;
 
   function keyOf(c) { return c.source + '|' + (c.stream || c.id || '') + '|' + c.name; }
+
+  // ---- favorites: in the person's own order, and filed under their own categories
+
+  var book = keep('book');
+  if (!book) { var old = keep('favorites') || {}; book = { keys: Object.keys(old), folders: [], filed: {} }; }
+  var menu = null, menuAt = 0, carried = '', okDown = 0, swallow = false;
+  function isMine(k) { return book.keys.indexOf(k) >= 0; }
+  function saveBook() { keep('book', book); }
+  function toggleMine(k) {
+    var i = book.keys.indexOf(k);
+    if (i >= 0) { book.keys.splice(i, 1); delete book.filed[k]; } else book.keys.push(k);
+    saveBook();
+  }
+  function fileIn(k, folder) {
+    if (!isMine(k)) book.keys.push(k);
+    if (folder) { if (book.folders.indexOf(folder) < 0) book.folders.push(folder); book.filed[k] = folder; } else delete book.filed[k];
+    saveBook();
+  }
+  // One place up or down among what is shown
+  function stepMine(k, d) {
+    var j = -1;
+    for (var i = 0; i < list.length; i++) if (keyOf(list[i]) === k) { j = i; break; }
+    if (j < 0 || !list[j + d]) return false;
+    var other = keyOf(list[j + d]);
+    book.keys.splice(book.keys.indexOf(k), 1);
+    book.keys.splice(book.keys.indexOf(other) + (d > 0 ? 1 : 0), 0, k);
+    saveBook();
+    return true;
+  }
+  // The list again after a change, staying on the channel or at least in its place
+  function changed(k) {
+    var was = at;
+    chipMark = ''; shownRows = ''; filter(k);
+    if (list.length && keyOf(list[at]) !== k) { at = Math.max(0, Math.min(list.length - 1, was)); show(); }
+  }
+
+  function openMenu(title, choices, first) { menu = { title: title, choices: choices }; menuAt = first || 0; gust = Math.max(gust, .4); shownRows = ''; if ($('rows')) $('rows').scrollTop = 0; show(); }
+  function closeMenu() { menu = null; shownRows = ''; chipMark = ''; show(); }
+  function runChoice(i) { var c = menu && menu.choices[i]; if (!c) return; menu = null; shownRows = ''; chipMark = ''; c.run(); show(); }
+  function choice(label, run) { return { label: label, run: run }; }
+
+  function channelMenu(c) {
+    var k = keyOf(c), mine = isMine(k);
+    var toggle = choice(mine ? T.unstar : T.star, function () { toggleMine(k); changed(k); });
+    var file = choice(T.filein, function () { folderMenu(c); });
+    if (!mine || (shelf.kind !== 'fav' && shelf.kind !== 'folder') || list.length < 2) return openMenu(c.name, [toggle, file]);
+    // A finger cannot hold a channel and walk it through the list with arrows, so it gets the two directions
+    var sorting = touch || tall ? [
+      choice(T.up, function () { stepMine(k, -1); changed(k); channelMenu(c); }),
+      choice(T.down, function () { stepMine(k, 1); changed(k); channelMenu(c); })
+    ] : [choice(T.sort, function () { carried = k; })];
+    openMenu(c.name, sorting.concat([file, toggle]));
+  }
+
+  function asked(before) {
+    var name = (window.prompt(T.foldername, before || '') || '').trim().slice(0, 24);
+    var same = book.folders.filter(function (f) { return f.toLocaleLowerCase() === name.toLocaleLowerCase() && f !== before; })[0];
+    return same || name;
+  }
+
+  function folderMenu(c) {
+    var k = keyOf(c), now = book.filed[k] || '', names = book.folders.slice();
+    T.presets.forEach(function (p) { if (!names.some(function (n) { return n.toLocaleLowerCase() === p.toLocaleLowerCase(); })) names.push(p); });
+    var choices = names.map(function (n) { return choice(n, function () { fileIn(k, n); changed(k); }); });
+    if (now) choices.push(choice(T.unfiled, function () { fileIn(k, ''); changed(k); }));
+    // Typing with a TV remote is tiresome, so there the ready names have to do
+    if (!isTv) choices.push(choice(T.newfolder, function () { var n = asked(); if (n) { fileIn(k, n); changed(k); } }));
+    openMenu(T.which, choices, Math.max(0, names.indexOf(now)));
+  }
+
+  function shelfMenu(name) {
+    var i = book.folders.indexOf(name), choices = [];
+    if (i < 0) return;
+    function done() { saveBook(); chipMark = ''; shownRows = ''; filter(playing && keyOf(playing)); }
+    function shift(d) { book.folders.splice(i, 1); book.folders.splice(i + d, 0, name); shelfAt += d; done(); }
+    if (i > 0) choices.push(choice(T.up, function () { shift(-1); }));
+    if (i < book.folders.length - 1) choices.push(choice(T.down, function () { shift(1); }));
+    if (!isTv) choices.push(choice(T.rename, function () {
+      var n = asked(name);
+      if (!n || book.folders.indexOf(n) >= 0) return;
+      book.folders[i] = n;
+      for (var k in book.filed) if (book.filed[k] === name) book.filed[k] = n;
+      if (shelf.kind === 'folder' && shelf.name === name) shelf = { kind: 'folder', name: n, title: '★ ' + n };
+      done();
+    }));
+    choices.push(choice(T.removefolder, function () {
+      openMenu(name, [choice(T.keepit, function () {}), choice(T.sure, function () {
+        book.folders.splice(book.folders.indexOf(name), 1);
+        for (var k in book.filed) if (book.filed[k] === name) delete book.filed[k];
+        if (shelf.kind === 'folder' && shelf.name === name) shelf = { kind: 'fav' };
+        done();
+      })]);
+    }));
+    openMenu(name, choices);
+  }
+
+  // Long OK, the yellow key, a finger that stays, or the right mouse button
+  function held() {
+    if (health.isOpen() || menu || carried) return;
+    if (inShelves) { var s = shelves()[shelfAt]; if (s && s.kind === 'folder') shelfMenu(s.name); }
+    else if (list[at]) channelMenu(list[at]);
+  }
+  function holdable(box, found) {
+    var timer = 0, startX = 0, startY = 0;
+    box.addEventListener('touchstart', function (e) {
+      var el = e.target, x = e.touches[0];
+      swallow = false; startX = x.clientX; startY = x.clientY;
+      function stop() { clearTimeout(timer); el.removeEventListener('touchmove', moved); el.removeEventListener('touchend', stop); el.removeEventListener('touchcancel', stop); }
+      function moved(ev) { var t = ev.touches[0]; if (Math.abs(t.clientX - startX) > 12 || Math.abs(t.clientY - startY) > 12) stop(); }
+      // On the element itself: a redrawn row no longer passes its events up
+      el.addEventListener('touchmove', moved); el.addEventListener('touchend', stop); el.addEventListener('touchcancel', stop);
+      clearTimeout(timer);
+      timer = setTimeout(function () { stop(); if (found(el)) swallow = true; }, 600);
+    });
+    box.addEventListener('contextmenu', function (e) { e.preventDefault(); found(e.target); });
+    // A TV remote that points like a mouse: the button is kept down
+    box.addEventListener('mousedown', function (e) {
+      if (!isTv || e.button) return;
+      var el = e.target;
+      function stop() { clearTimeout(timer); document.removeEventListener('mouseup', stop); }
+      swallow = false; clearTimeout(timer); document.addEventListener('mouseup', stop);
+      timer = setTimeout(function () { if (found(el)) swallow = true; }, 600);
+    });
+  }
+  function holder(el, name) { while (el && el.classList && !el.classList.contains(name)) el = el.parentNode; return el && el.classList ? el : null; }
+
+  function menuKey(k) {
+    var d = k === 'up' || k === 'plus' ? -1 : k === 'down' || k === 'minus' ? 1 : 0;
+    // The channel keys count upwards through channels, which is downwards on the screen
+    if (k === 'plus' || k === 'minus') d = -d;
+    if (carried) {
+      if (d) { if (stepMine(carried, d)) changed(carried); }
+      else if (k === 'ok' || k === 'back' || k === 'left' || k === 'right' || k === 'menu') { carried = ''; show(); }
+      return;
+    }
+    if (d) { var n = Math.max(0, Math.min(menu.choices.length - 1, menuAt + d)); if (n !== menuAt) { menuAt = n; gust = Math.max(gust, .4); show(); } }
+    else if (k === 'ok' || k === 'right') runChoice(menuAt);
+    else if (k === 'back' || k === 'left' || k === 'menu') closeMenu();
+  }
 
   function collect() {
     var seen = {}, before = playing && keyOf(playing);
@@ -71,14 +210,16 @@
       channels.sort(function (a, b) { return way * order(a.name, b.name); });
     }
     channels.forEach(function (c, i) { c.number = i + 1; });
-    if ((shelf.kind === 'group' && !seen[shelf.name]) || (shelf.kind === 'recent' && !recent.length)) shelf = { kind: 'all' };
+    if ((shelf.kind === 'group' && !seen[shelf.name]) || (shelf.kind === 'recent' && !recent.length) || (shelf.kind === 'folder' && book.folders.indexOf(shelf.name) < 0)) shelf = { kind: 'all' };
     filter(before || keep('last'));
   }
   function filter(key) {
-    var words = query.trim().toLocaleLowerCase();
+    var words = query.trim().toLocaleLowerCase(), mine = {}, own = shelf.kind === 'fav' || shelf.kind === 'folder';
+    book.keys.forEach(function (k, i) { mine[k] = i + 1; });
     list = channels.filter(function (c) {
-      return (shelf.kind === 'all' || (shelf.kind === 'fav' ? favorites[keyOf(c)] : shelf.kind === 'recent' ? recent.indexOf(keyOf(c)) >= 0 : c.group === shelf.name)) && (!words || c.name.toLocaleLowerCase().indexOf(words) >= 0);
+      return (shelf.kind === 'all' || (own ? mine[keyOf(c)] && (shelf.kind === 'fav' || book.filed[keyOf(c)] === shelf.name) : shelf.kind === 'recent' ? recent.indexOf(keyOf(c)) >= 0 : c.group === shelf.name)) && (!words || c.name.toLocaleLowerCase().indexOf(words) >= 0);
     });
+    if (own) list.sort(function (a, b) { return mine[keyOf(a)] - mine[keyOf(b)]; });
     if (shelf.kind === 'recent') list.sort(function (a, b) { return recent.indexOf(keyOf(a)) - recent.indexOf(keyOf(b)); });
     at = 0;
     for (var i = 0; i < list.length; i++) if (keyOf(list[i]) === key) { at = i; break; }
@@ -111,8 +252,8 @@
   }
   function hasFilms() { return chosenSources().some(function (s) { return news[s.id]; }) || titles('f').length > 0 || titles('s').length > 0; }
   function has() { return sources.some(function (s) { var r = loaded[s.id] || {}; return news[s.id] || (r.channels || []).length || (r.titles || []).length; }); }
-  function shelves() { return [{ kind: 'all', title: T.all }, { kind: 'fav', title: T.fav }].concat(recent.length ? [{ kind: 'recent', title: T.recent }] : [], hasFilms() ? [{ kind: 'film', title: T.films }, { kind: 'show', title: T.series }] : [], { kind: 'src', title: T.src }, { kind: 'set', title: settings.title }).concat(groups.map(function (g) { return { kind: 'group', name: g, title: g }; })); }
-  function shelfTitle() { return shelf.kind === 'all' ? T.all : shelf.kind === 'fav' ? T.fav : shelf.kind === 'recent' ? T.recent : shelf.name; }
+  function shelves() { return [{ kind: 'all', title: T.all }, { kind: 'fav', title: T.fav }].concat(book.folders.map(function (n) { return { kind: 'folder', name: n, title: '★ ' + n }; }), recent.length ? [{ kind: 'recent', title: T.recent }] : [], hasFilms() ? [{ kind: 'film', title: T.films }, { kind: 'show', title: T.series }] : [], { kind: 'src', title: T.src }, { kind: 'set', title: settings.title }).concat(groups.map(function (g) { return { kind: 'group', name: g, title: g }; })); }
+  function shelfTitle() { return shelf.kind === 'all' ? T.all : shelf.kind === 'fav' ? T.fav : shelf.kind === 'recent' ? T.recent : shelf.kind === 'folder' ? '★ ' + shelf.name : shelf.name; }
 
   function fetchGuide(id, url) {
     var wanted = {};
@@ -188,7 +329,7 @@
   video.addEventListener('playing', function () { if (mode === 'cinema') return; clearTimeout(watch); hasPicture = true; tries = 0; state = 'playing'; show(); });
   video.addEventListener('timeupdate', function () { if (mode !== 'cinema' && state === 'loading' && !video.paused && video.currentTime > 0) { clearTimeout(watch); hasPicture = true; state = 'playing'; show(); } });
   video.addEventListener('pause', show);
-  video.addEventListener('waiting', function () { if (mode !== 'cinema' && state === 'playing') { state = 'loading'; waited = 0; clearTimeout(watch); watch = setTimeout(broken, 15000); } });
+  video.addEventListener('waiting', function () { if (mode !== 'cinema' && state === 'playing') { health.stall(); state = 'loading'; waited = 0; clearTimeout(watch); watch = setTimeout(broken, 15000); } });
   video.addEventListener('error', function () { if (mode !== 'cinema' && playing && video.getAttribute('src')) broken(); });
   video.addEventListener('ended', function () { if (mode !== 'cinema') broken(); });
   // Subtitles that come with the picture: turned on by themselves if the settings say so, in the language of the app first
@@ -217,10 +358,11 @@
   var tuning = 0;
   function tune(c, direction, soon) {
     if (!c) return;
-    clearTimeout(tuning);
+    // The same channel again: whatever is about to open it must not be cancelled
     if (playing && keyOf(playing) === keyOf(c) && state !== 'failed') return show();
+    clearTimeout(tuning);
     f.uSide = direction || 1; gust = 1; if (reveal > 0) { cover = 0; reveal = 0; }
-    playing = c; tries = 0; form = 0; keep('last', keyOf(c));
+    playing = c; tries = 0; form = 0; keep('last', keyOf(c)); health.reset();
     // Someone who runs through the channels should not open every one of them
     clearTimeout(watch); video.removeAttribute('src'); hasPicture = false; state = 'loading'; waited = 0;
     tuning = setTimeout(open, soon ? 0 : 320);
@@ -229,7 +371,7 @@
   function halt() { clearTimeout(tuning); clearTimeout(watch); playing = null; state = 'off'; hasPicture = false; video.removeAttribute('src'); video.load(); }
   function pause() { if (video.paused) { start(); } else video.pause(); wake(); }
   function zap(d) { if (!list.length) return; at = (at + d + list.length) % list.length; tune(list[at], d); if (mode === 'full') wake(); }
-  function star() { if (!playing) return; var k = keyOf(playing); if (favorites[k]) delete favorites[k]; else favorites[k] = 1; keep('favorites', favorites); show(); }
+  function star() { if (!playing) return; toggleMine(keyOf(playing)); show(); }
   function wake() { panel = true; panelUntil = Date.now() + 5500; show(); }
     document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
@@ -254,7 +396,7 @@
     if (next === 'sources') sourcesFrom = from;
     if (from === 'settings' && next !== 'settings') settings.exit();
     if (next === 'list' && !channels.length && hasFilms()) next = 'cinema';
-    mode = next; gust = 1; inShelves = false; panel = false;
+    mode = next; gust = 1; inShelves = false; panel = false; menu = null; carried = ''; health.close();
     if (next === 'cinema') { if (from !== 'cinema') park(); cinema.enter(what); } else if (next !== 'sources' && next !== 'settings' && ready && list.length && (!playing || state === 'off')) { if (playing) { tries = 0; form = 0; open(); } else tune(list[at], 1, true); }
     if (next === 'full') wake();
     if (next === 'sources') openSources(); else $('sources').hidden = true;
@@ -262,6 +404,9 @@
     show();
   }
   function choose(i) {
+    if (swallow) { swallow = false; return; }
+    if (menu) return runChoice(i);
+    if (carried) { carried = ''; return show(); }
     if (inShelves) {
       shelfAt = i; var s = shelves()[i]; if (!s) return;
       if (s.kind === 'src') return go('sources');
@@ -286,18 +431,24 @@
 
   // ---- the remote and the keyboard
 
-  var CODES = { 37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 27: 'back', 8: 'back', 461: 'back', 10009: 'back', 32: 'pause', 415: 'play', 19: 'stop', 10252: 'pause', 413: 'stop', 33: 'plus', 34: 'minus', 427: 'plus', 428: 'minus' };
+  var CODES = { 37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 27: 'back', 8: 'back', 461: 'back', 10009: 'back', 405: 'menu', 32: 'pause', 415: 'play', 19: 'stop', 10252: 'pause', 413: 'stop', 33: 'plus', 34: 'minus', 427: 'plus', 428: 'minus' };
   if (isTizen) try { ['MediaPlay', 'MediaPause', 'MediaPlayPause', 'MediaStop', 'ChannelUp', 'ChannelDown', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].forEach(function (k) { tizen.tvinputdevice.registerKey(k); }); } catch (e) { /* some models lack a few */ }
   var digits = '', digitsTimer = 0;
   document.addEventListener('keydown', function (e) {
     var k = CODES[e.keyCode], typing = e.target.tagName === 'INPUT';
     if (e.ctrlKey || e.altKey || e.metaKey) return;
-    heard(); idleAt = Date.now();
+    heard(); idleAt = Date.now(); swallow = false;
     if (typing && !(k === 'up' || k === 'down' || k === 'ok' || e.keyCode === 27 || e.keyCode === 461 || e.keyCode === 10009)) return;
     if (mode === 'sources') { if (k) sourceKey(k, e, typing); return; }
     if (mode === 'cinema') return cinema.key(k, e, typing);
     if (mode === 'settings') return settings.key(k, e);
     if (typing) { if (k === 'back' || k === 'ok') e.target.blur(); return; }
+    if (k === 'ok' && (okDown || ((menu || carried) && e.repeat))) { e.preventDefault(); return; }
+    if (k && mode === 'list' && (menu || carried)) { e.preventDefault(); return menuKey(k); }
+    if (!k && (menu || carried)) return;
+    // Short or long is known only when OK is let go
+    if (k === 'ok' && mode === 'list' && !health.isOpen()) { e.preventDefault(); okDown = setTimeout(function () { okDown = -1; held(); }, 600); return; }
+    if (k === 'menu') { if (mode === 'list') held(); return; }
     if (!k && e.keyCode >= 48 && e.keyCode <= 57 && channels.length) {
       digits = (digits + (e.keyCode - 48)).slice(-5); $('number').textContent = digits; $('number').className = 'on'; clearTimeout(digitsTimer);
       digitsTimer = setTimeout(function () {
@@ -316,6 +467,11 @@
     if (k === 'play') { if (video.paused) start(); return wake(); }
     if (k === 'stop') { video.pause(); return wake(); }
     if (k === 'pause') return pause();
+    if (health.isOpen()) {
+      // Through the channels one may go on, to compare them
+      if (k === 'back') health.close(); else if (k === 'ok') health.measure(); else if (k === 'up') zap(-1); else if (k === 'down') zap(1);
+      return;
+    }
     if (mode === 'list') {
       if (k === 'up') move(-1); else if (k === 'down') move(1);
       else if (k === 'left') { if (!inShelves) toShelves(); }
@@ -325,14 +481,23 @@
     } else if (mode === 'full') {
       if (k === 'up') zap(-1); else if (k === 'down') zap(1);
       else if (k === 'back') { if (panel && !video.paused) { panel = false; show(); } else go('list'); }
-      else if (state === 'failed') { if (k === 'ok') { tries = 0; form = 0; open(); } }
+      else if (state === 'failed') { if (k === 'ok') { tries = 0; form = 0; open(); } else if (k === 'left' || k === 'right') { health.open(); words(); } }
       else if (!panel) wake();
-      else if (k === 'left') { button = Math.max(0, button - 1); wake(); } else if (k === 'right') { button = Math.min(4, button + 1); wake(); }
+      else if (k === 'left') { button = Math.max(0, button - 1); wake(); } else if (k === 'right') { button = Math.min(5, button + 1); wake(); }
       else act($('buttons').children[button].getAttribute('data-do'));
     }
   });
+  document.addEventListener('keyup', function (e) {
+    if (CODES[e.keyCode] !== 'ok' || !okDown) return;
+    if (okDown !== -1) {
+      clearTimeout(okDown);
+      if (mode === 'list') { if (inShelves) choose(shelfAt); else if (list.length) choose(at); }
+    }
+    okDown = 0;
+  });
   function act(what) {
     if (what === 'list') return go('list');
+    if (what === 'health') { panel = false; health.open(); return show(); }
     if (what === 'star') star(); else if (what === 'pause') return pause(); else zap(what === 'next' ? 1 : -1);
     wake();
   }
@@ -340,7 +505,20 @@
 
   // ---- pointer and touch
 
-  $('shelf').addEventListener('click', function () { if (inShelves) { inShelves = false; show(); } else toShelves(); });
+  $('shelf').addEventListener('click', function () { if (menu) return closeMenu(); if (carried) { carried = ''; return show(); } if (inShelves) { inShelves = false; show(); } else toShelves(); });
+  holdable($('names'), function (el) {
+    var row = holder(el, 'name');
+    if (!row || mode !== 'list' || menu || carried) return false;
+    if (inShelves) { var s = shelves()[row.i]; if (!s || s.kind !== 'folder') return false; shelfAt = row.i; shelfMenu(s.name); }
+    else if (list[row.i]) channelMenu(list[row.i]); else return false;
+    return true;
+  });
+  holdable($('rows'), function (el) {
+    var row = holder(el, 'row');
+    if (!row || menu || !list[row.i]) return false;
+    channelMenu(list[row.i]);
+    return true;
+  });
   $('touch').addEventListener('click', function () {
     heard(); idleAt = Date.now();
     if (mode === 'hello') { if (ready) begin(); }
@@ -350,14 +528,14 @@
     else if (panel) { panel = false; show(); } else wake();
   });
   var wheelAt = 0;
-  $('stage').addEventListener('wheel', function (e) { if (mode !== 'list' || tall || Date.now() - wheelAt < 70) return; wheelAt = Date.now(); idleAt = wheelAt; move(e.deltaY > 0 ? 1 : -1); });
+  $('stage').addEventListener('wheel', function (e) { if (mode !== 'list' || tall || Date.now() - wheelAt < 70) return; wheelAt = Date.now(); idleAt = wheelAt; if (menu || carried) menuKey(e.deltaY > 0 ? 'down' : 'up'); else move(e.deltaY > 0 ? 1 : -1); });
   // The names follow the finger; a press that hardly moves is a choice
   var drag = null, dragged = 0;
-  $('names').addEventListener('touchstart', function (e) { drag = { y: e.touches[0].clientY, from: inShelves ? shelfAt : at, to: null }; dragged = 0; });
+  $('names').addEventListener('touchstart', function (e) { drag = carried ? null : { y: e.touches[0].clientY, from: menu ? menuAt : inShelves ? shelfAt : at, to: null }; dragged = 0; });
   $('names').addEventListener('touchmove', function (e) {
     if (!drag) return; e.preventDefault(); idleAt = Date.now();
     dragged = e.touches[0].clientY - drag.y;
-    var n = inShelves ? shelves().length : list.length;
+    var n = menu ? menu.choices.length : inShelves ? shelves().length : list.length;
     drag.to = Math.max(0, Math.min(n - 1, drag.from - Math.round(dragged / gap() * 1.4)));
     names(drag.to);
   }, { passive: false });
@@ -365,7 +543,7 @@
     var d = drag; drag = null;
     if (!d || d.to === null || Math.abs(dragged) < 10) return;
     e.preventDefault();
-    if (inShelves) { shelfAt = d.to; show(); } else if (d.to !== at) { var side = d.to > at ? 1 : -1; at = d.to; tune(list[at], side, true); }
+    if (menu) { menuAt = d.to; show(); } else if (inShelves) { shelfAt = d.to; show(); } else if (d.to !== at) { var side = d.to > at ? 1 : -1; at = d.to; tune(list[at], side, true); }
   });
   $('touch').addEventListener('mousemove', function () { if (mode === 'cinema') cinema.wake(); });
   var swipe = null;
@@ -386,7 +564,7 @@
     b.textContent = c.number; s.textContent = c.name; m.textContent = now; if (now) s.appendChild(m); el.appendChild(b); el.appendChild(s);
   }
   function names(middle) {
-    var all = inShelves ? shelves() : list, h = $('stage').clientHeight, u = h / 1080, step = gap(), used = {}, reach = Math.ceil(h / 2 / step) + 1, detailed = isDetailed(), prefix = inShelves ? 's' : detailed ? 'd' : 'c';
+    var all = menu ? menu.choices.map(function (m) { return { title: m.label }; }) : inShelves ? shelves() : list, h = $('stage').clientHeight, u = h / 1080, detailed = !menu && isDetailed(), step = menu ? Math.max(touch ? 44 : 0, innerHeight * 84 / 1080) : gap(), used = {}, reach = Math.ceil(h / 2 / step) + 1, prefix = menu ? 'm' : inShelves ? 's' : detailed ? 'd' : 'c';
     for (var i = Math.max(0, middle - reach); i <= Math.min(all.length - 1, middle + reach); i++) {
       var id = prefix + i, el = pool[id], d = i - middle, text = all[i].title || all[i].name;
       used[id] = 1;
@@ -422,7 +600,21 @@
   var shownRows = '';
   function rows(force) {
     if (!tall) return;
-    var box = $('rows'), detailed = look() === 'details', high = detailed ? 64 : 52, from = Math.max(0, Math.floor(box.scrollTop / high) - 6), to = Math.min(list.length, from + Math.ceil(box.clientHeight / high) + 12), mark = from + ':' + to;
+    var box = $('rows');
+    if (menu) {
+      // The choices stand where the channels were, under a line that leads back
+      var all = document.createDocumentFragment();
+      [choice('‹  ' + menu.title, closeMenu)].concat(menu.choices).forEach(function (m, i) {
+        var b = document.createElement('button'), s = document.createElement('span');
+        b.className = 'row' + (i ? '' : ' chosen'); b.style.top = i * 52 + 'px'; b.style.height = '52px'; s.textContent = m.label; b.appendChild(s);
+        b.addEventListener('click', function () { if (swallow) { swallow = false; return; } if (i) runChoice(i - 1); else closeMenu(); });
+        all.appendChild(b);
+      });
+      shownRows = 'menu';
+      $('space').innerHTML = ''; $('space').style.height = (menu.choices.length + 1) * 52 + 'px'; $('space').appendChild(all);
+      return;
+    }
+    var detailed = look() === 'details', high = detailed ? 64 : 52, from = Math.max(0, Math.floor(box.scrollTop / high) - 6), to = Math.min(list.length, from + Math.ceil(box.clientHeight / high) + 12), mark = from + ':' + to;
     if (!force && mark === shownRows) return;
     shownRows = mark;
     var part = document.createDocumentFragment();
@@ -434,7 +626,7 @@
     }
     $('space').innerHTML = ''; $('space').style.height = list.length * high + 'px'; $('space').appendChild(part);
   }
-  function rowPicked() { heard(); var d = this.i >= at ? 1 : -1; at = this.i; tune(list[at], d, true); }
+  function rowPicked() { heard(); if (swallow) { swallow = false; return; } var d = this.i >= at ? 1 : -1; at = this.i; tune(list[at], d, true); }
   $('rows').addEventListener('scroll', function () { rows(); });
   $('search').addEventListener('input', function () { query = this.value; filter(playing && keyOf(playing)); $('rows').scrollTop = 0; });
   $('opensources').addEventListener('click', function () { go('sources'); });
@@ -444,7 +636,8 @@
     shelves().forEach(function (s) {
       if (s.kind === 'src' || s.kind === 'set') return;
       var b = document.createElement('button'); b.className = 'pill' + (s.kind === shelf.kind && s.name === shelf.name ? ' chosen' : ''); b.textContent = s.title;
-      b.addEventListener('click', function () { if (s.kind === 'film' || s.kind === 'show') return go('cinema', s.kind === 'film' ? 'f' : 's'); shelf = s; filter(playing && keyOf(playing)); $('rows').scrollTop = 0; }); box.appendChild(b);
+      if (s.kind === 'folder') holdable(b, function () { shelfMenu(s.name); return true; });
+      b.addEventListener('click', function () { if (swallow) { swallow = false; return; } menu = null; if (s.kind === 'film' || s.kind === 'show') return go('cinema', s.kind === 'film' ? 'f' : 's'); shelf = s; filter(playing && keyOf(playing)); $('rows').scrollTop = 0; }); box.appendChild(b);
     });
   }
 
@@ -453,12 +646,12 @@
   function show() {
     var isList = mode === 'list' && !tall, c = playing || list[at], now = new Date(), h = hourNow();
     body.classList[isList ? 'add' : 'remove']('list'); body.classList[tall ? 'add' : 'remove']('tall'); body.classList[small ? 'add' : 'remove']('small'); body.classList[touch ? 'add' : 'remove']('touch'); body.classList[mode === 'cinema' ? 'add' : 'remove']('cinema');
-    flag('hello', mode === 'hello' && !tall); flag('browse', isList); flag('info', isList && !!c && !inShelves); flag('panel', panel && state !== 'failed' && !!playing && (mode === 'full' || (tall && mode !== 'cinema'))); flag('clock', isList || (mode === 'full' && panel));
+    flag('hello', mode === 'hello' && !tall); flag('browse', isList); flag('info', isList && !!c && !inShelves && !menu); body.classList[carried ? 'add' : 'remove']('carry'); flag('panel', panel && state !== 'failed' && !!playing && (mode === 'full' || (tall && mode !== 'cinema'))); flag('clock', isList || (mode === 'full' && panel));
     $('greeting').textContent = T.hello[h < 5 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3]; $('bigclock').textContent = $('clock').textContent = hours(now);
     $('date').textContent = now.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', timeZone: O.zone || undefined });
-    $('shelf').textContent = inShelves ? '' : shelfTitle(); $('shelf').style.display = inShelves && !touch ? 'none' : ''; if (inShelves && touch) $('shelf').textContent = T.back;
-    $('hint').textContent = inShelves ? T.hintgroups : hasFilms() ? T.hintfilms : T.hint;
-    if (isList && !drag) names(inShelves ? shelfAt : at);
+    $('shelf').textContent = menu ? menu.title : inShelves ? '' : shelfTitle(); $('shelf').style.display = inShelves && !touch && !menu ? 'none' : ''; if (inShelves && touch && !menu) $('shelf').textContent = T.back;
+    $('hint').textContent = menu ? T.hintmenu : carried ? T.hintcarry : inShelves ? T.hintgroups : (hasFilms() ? T.hintfilms : T.hint) + T.hinthold;
+    if (isList && !drag) names(menu ? menuAt : inShelves ? shelfAt : at);
     var line = 1;
     if (c) {
       if (isList) fill($('info'), c);
@@ -467,32 +660,34 @@
     }
     f.uLine = 112 + 1696 * Math.max(.01, Math.min(1, line));
     $('panel').querySelector('.live').textContent = video.paused && playing ? T.paused : T.live;
-    var bs = $('buttons').children, starred = playing && favorites[keyOf(playing)], label = [T.list, starred ? T.unstar : T.star, T.prev, video.paused ? T.play : T.pause, T.next];
+    var bs = $('buttons').children, starred = playing && isMine(keyOf(playing)), label = [health.name, T.list, starred ? T.unstar : T.star, T.prev, video.paused ? T.play : T.pause, T.next];
     for (var i = 0; i < bs.length; i++) { bs[i].classList[i === button && !touch ? 'add' : 'remove']('at'); bs[i].setAttribute('aria-label', label[i]); }
-    bs[1].classList[starred ? 'add' : 'remove']('starred'); $('nowstar').classList[starred ? 'add' : 'remove']('starred'); $('nowstar').setAttribute('aria-label', label[1]);
+    bs[2].classList[starred ? 'add' : 'remove']('starred'); $('nowstar').classList[starred ? 'add' : 'remove']('starred'); $('nowstar').setAttribute('aria-label', label[2]);
     $('buttonname').textContent = touch ? '' : label[button];
     $('pausepath').setAttribute('d', video.paused ? 'M8.500 6v12l9.500-6z' : 'M9 6.500v11M15 6.500v11');
-    if (tall) { var mark = shelfTitle() + groups.join('|').length + (recent.length > 0) + hasFilms(); if (mark !== chipMark) { chipMark = mark; chips(); } $('now').style.display = c ? '' : 'none'; rows(true); }
+    if (tall) { var mark = shelfTitle() + groups.join('|').length + book.folders.join('|') + (recent.length > 0) + hasFilms(); if (mark !== chipMark) { chipMark = mark; chips(); } $('now').style.display = c ? '' : 'none'; rows(true); }
     words();
   }
   function words() {
     var s = $('status'), text = '', help = '';
     if (mode === 'sources' || mode === 'settings' || (mode === 'hello' && !tall)) text = '';
     else if (mode === 'cinema') { var w = cinema.status(); text = w === 'failed' ? T.filmfailed : w ? T.filmloading : mustTap && cinema.playing() ? T.unmute : ''; if (w === 'failed') help = location.protocol === 'https:' && /^http:/i.test(cinema.url()) ? T.filmweb : T.filmhelp; }
-    else if (state === 'failed') { text = T.failed; help = location.protocol === 'https:' && playing && /^http:/i.test(playing.url) ? T.failedweb : touch ? T.failedtouch : T.failedhelp; }
+    else if (state === 'failed') { text = T.failed; help = location.protocol === 'https:' && playing && /^http:/i.test(playing.url) ? T.failedweb : touch ? T.failedtouch : mode === 'full' ? T.failedwhy : T.failedhelp; }
     else if (!list.length && ready && shelf.kind === 'fav') text = T.nofav;
+    else if (!list.length && ready && shelf.kind === 'folder') { text = T.nofolder; help = T.nofolderhelp; }
     else if (!channels.length && ready && has()) { text = T.allhidden; help = T.allhiddenhelp; }
     else if (state === 'loading' && waited > 1.5) text = T.loading;
     else if (mustTap && hasPicture) text = T.unmute;
     var all = text + help; if (s.shown !== all) { s.shown = all; if (text) { s.textContent = text; if (help) { var m = document.createElement('small'); m.textContent = help; s.appendChild(m); } } }
     flag('status', !!text);
+    $('why').hidden = !(state === 'failed' && (mode === 'list' || mode === 'full') && !health.isOpen());
   }
 
   // ---- sources
 
   var kind = 'link', busy = false;
   function openSources() {
-    $('sources').hidden = false; $('srctitle').textContent = T.addsrc; $('add').textContent = T.add; $('leave').textContent = T.back; $('leave').hidden = !has(); message(location.protocol === 'https:' ? T.webnote : ''); $('sample').textContent = T.sample; $('sample').hidden = !window.Sample || sources.length > 0;
+    $('sources').hidden = false; $('srctitle').textContent = T.addsrc; $('add').textContent = T.add; $('leave').textContent = T.back; $('leave').hidden = !has(); message(location.protocol === 'https:' ? T.webnote : window.MolaHome && isTv ? T.homenote.replace('#', MolaHome.page) : ''); $('sample').textContent = T.sample; $('sample').hidden = !window.Sample || sources.length > 0;
     fields(); have(); if (!touch) focusables()[0].focus();
   }
   function message(text, bad) { $('message').textContent = text; $('message').className = bad ? 'bad' : ''; }
@@ -516,14 +711,28 @@
     if (kind === 'file') { if (!file) return message(T.e.missing, true); }
     else { s.url = Lists.clean(value('url')); if (!s.url) return message(T.e.address, true); if (kind === 'account') { s.user = value('user'); s.password = $('f-password').value; if (!s.user || !s.password) return message(T.e.account, true); } }
     s.name = value('name') || (file ? file.name.replace(/\.[^.]*$/, '') : s.url.replace(/^https?:\/\/(?:[^\/@]*@)?([^\/:?#]+).*$/i, '$1'));
+    bring(s, file).catch(function () { /* said already */ });
+  }
+  function bring(s, file) {
     busy = true; message(T.adding);
     var text = file ? new Promise(function (done, fail) { var r = new FileReader(); r.onload = function () { s.text = r.result; done(); }; r.onerror = fail; r.readAsText(file); }) : new Promise(function (done) { done(); });
-    text.then(function () { return Lists.load(s); }).then(function (r) {
+    return text.then(function () { return Lists.load(s); }).then(function (r) {
       busy = false; delete s.text; sources.push(s); take(s, r);
       message(s.name + ' ' + T.ready + ' · ' + summary(s)); fields(); have(); $('leave').hidden = false;
       if (!playing) tune(list[at], 1, true);
-      setTimeout(function () { if (mode === 'sources') go(tall ? 'list' : 'list'); }, 1400);
-    }).catch(function (e) { busy = false; message(T.e[e.kind] || T.e.unreachable, true); });
+      setTimeout(function () { if (mode === 'sources') go('list'); }, 1400);
+      return s.name + ' · ' + summary(s);
+    }).catch(function (e) { busy = false; message(T.e[e.kind] || T.e.unreachable, true); throw e; });
+  }
+  // Sent from the phone by way of the computer at home
+  function sent(s, tell) {
+    var n = { id: 's' + Date.now(), kind: s.kind === 'account' ? 'account' : 'link', url: Lists.clean(s.url) };
+    if (!n.url) return tell(T.e.address, true);
+    if (busy) return tell(T.adding, true);
+    if (n.kind === 'account') { n.user = String(s.user || ''); n.password = String(s.password || ''); }
+    n.name = String(s.name || '').slice(0, 60) || n.url.replace(/^https?:\/\/(?:[^\/@]*@)?([^\/:?#]+).*$/i, '$1');
+    if (mode !== 'sources') go('sources');
+    bring(n).then(function (w) { tell(w); }, function (e) { tell(T.e[e.kind] || T.e.unreachable, true); });
   }
   // The site brings a few made-up channels along; the packages for televisions do not
   function sample() {
@@ -600,6 +809,7 @@
   }
   function tick() {
     var now = Date.now();
+    health.tick();
     if (panel && now > panelUntil && !video.paused) { panel = false; show(); }
     else if (mode === 'hello' && ready && f.uT > 2.6) begin();
     else if (new Date().getSeconds() === 0) show();
@@ -619,6 +829,9 @@
   }
 
   // ---- begin
+
+  var health = window.makeHealth({ video: video, tr: TR, touch: touch, playing: function () { return mode !== 'cinema' && playing ? { state: state, url: playing.url } : null; } });
+  $('why').addEventListener('click', function () { heard(); health.open(); words(); });
 
   var cinema = window.makeCinema({
     T: T, $: $, video: video, touch: touch, keep: keep, titles: titles, start: start, show: show,
@@ -682,5 +895,6 @@
     // Back where the language was changed
     var goOn = keep('goon'); if (goOn) { keep('goon', ''); go('settings', goOn); }
     refreshDue(); show();
+    if (window.MolaHome) MolaHome.start({ isTv: isTv, bring: sent });
   });
 })();
