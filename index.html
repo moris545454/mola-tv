@@ -91,7 +91,7 @@ footer p{max-width:46em}footer p+p{margin-top:10px}
 <body>
 <header>
   <canvas id="silk" aria-hidden="true"></canvas>
-  <nav class="in"><b>Mola TV</b><a href="#indir">İndir</a><a href="uygulama/">Tarayıcıda aç</a></nav>
+  <nav class="in"><b>Mola TV</b><a href="#indir">İndir</a><a href="kurulum.html">Kurulum</a><a href="uygulama/">Tarayıcıda aç</a></nav>
   <div class="hero in">
     <h1>Mola TV</h1>
     <p>Televizyonun yeni ana ekranı. Canlı TV, filmler ve uygulamaların tek yerde.</p>
@@ -179,52 +179,30 @@ footer p{max-width:46em}footer p+p{margin-top:10px}
 
   <section class="in" id="indir">
     <h2>Cihazına indir</h2>
-    <p class="lead">Bunlar test sürümleri ve gerçek televizyonlarda henüz denenmedi. Android, Play Store dışından geldiği için uyarı verebilir.</p>
-
+    <p class="lead">Cihazını seçerek kurulum dosyasını indir ve adım adım kılavuzu aç. Sürümler test amaçlıdır.</p>
+    <div class="acts" style="margin-bottom:24px"><a class="btn main" href="kurulum.html">Tüm kurulum adımları</a></div>
     <article class="get" data-for="android">
-      <h3>Android TV, Google TV, telefon ve tablet</h3>
-      <p>Sürüm 0.12.0, Android 7 ve üzeri. Televizyonda ana ekran ve oynatıcı, telefonda oynatıcı. APK, 3,2 MB.</p>
-      <a class="btn main" href="https://github.com/moris545454/mola-tv/releases/download/v0.12.0/MolaTV-Android-0.12.0.apk">Android için indir</a>
-      <details><summary>Nasıl kurulur?</summary><ol>
-        <li><b>Telefon ve tablet:</b> İndirdiğin dosyayı aç. Android sorarsa tarayıcına yükleme izni ver.</li>
-        <li><b>Televizyon, telefondan:</b> <a href="#telefondan">Adımlar burada</a>.</li>
-        <li><b>Televizyon, USB bellekle:</b> Dosyayı belleğe kopyala ve TV'deki bir dosya yöneticisiyle aç. Uyarı çıkarsa dosya yöneticisine izin ver.</li>
-        <li>Ev tuşunun Mola TV'yi açması için uygulamada <b>Ayarlar &gt; Ana ekran</b>'ı seç.</li>
-        <li><b>Güncelleme:</b> Eski sürümün üstüne kur, listelerin silinmez. 0.9.0'dan sonra yeni sürümleri <b>Ayarlar &gt; Şimdi güncelle</b>'den alabilirsin.</li>
-      </ol></details>
+      <h3>Android TV, Google TV, TV Box</h3>
+      <p>Telefon ve tablette de çalışır. Android 7 ve üzeri. Sürüm 0.13.3.</p>
+      <a class="btn main" href="downloads/MolaTV-Android-0.13.3.apk">APK indir</a>
+      <details><summary>Nasıl kurulur?</summary><p>APK'yi aç, gerekirse dosya yöneticisine yükleme izni ver. TV'de USB bellek veya telefondan kurulum seçeneklerini kullan.</p><p><a href="kurulum.html#android">Android kurulum kılavuzu</a></p></details>
     </article>
-
     <article class="get" data-for="lg">
-      <h3>LG televizyon</h3>
-      <p>Sürüm 0.12.0, canlı TV, film ve dizi oynatıcısı. webOS 3 ve üzeri, yaklaşık 2016 sonrası modeller. IPK, 1,3 MB.</p>
-      <a class="btn main" href="https://github.com/moris545454/mola-tv/releases/download/v0.12.0/MolaTV-LG-0.12.0.ipk">LG için indir</a>
-      <details><summary>Nasıl kurulur?</summary><ol>
-        <li><a href="https://webostv.developer.lge.com/">LG geliştirici sitesinde</a> ücretsiz bir hesap aç.</li>
-        <li>TV'de LG Content Store'dan <b>Developer Mode</b> uygulamasını kur ve hesabınla gir. <b>Dev Mode Status</b> ile <b>Key Server</b>'ı aç.</li>
-        <li>Bilgisayara açık kaynaklı <a href="https://github.com/webosbrew/dev-manager-desktop">webOS Dev Manager</a>'ı kur. TV'yi IP adresi ve ekrandaki parola ile ekle.</li>
-        <li><b>Apps</b> bölümünde <b>Install</b>'a bas ve indirdiğin dosyayı seç.</li>
-        <li>Developer Mode süreli çalışır. Süre bitmeden TV'de <b>EXTEND</b> ile uzat.</li>
-      </ol></details>
+      <h3>LG webOS</h3><p>Geliştirici kurulumu için IPK. Sürüm 0.13.0.</p>
+      <a class="btn main" href="downloads/MolaTV-LG-0.13.0.ipk">IPK indir</a>
+      <details><summary>Nasıl kurulur?</summary><p>TV'de Developer Mode'u aç, bilgisayardan IPK'yi yükle. <a href="kurulum.html#lg">LG kurulum kılavuzu</a></p></details>
     </article>
-
     <article class="get" data-for="samsung">
-      <h3>Samsung televizyon</h3>
-      <p>Sürüm 0.12.0, canlı TV, film ve dizi oynatıcısı. Tizen 3 ve üzeri, yaklaşık 2017 sonrası modeller. Geliştiriciler için: dosya imzasızdır, doğrudan kurulmaz. WGT, 0,8 MB.</p>
-      <a class="btn quiet" href="https://github.com/moris545454/mola-tv/releases/download/v0.12.0/MolaTV-Samsung-0.12.0-imzasiz.wgt">Samsung için indir</a>
-      <details><summary>Nasıl kurulur?</summary><ol>
-        <li>Samsung'un geliştirici aracı Tizen Studio'yu kur ve kendi Samsung hesabınla <a href="https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html">bir sertifika oluştur</a>.</li>
-        <li>Dosyayı bu sertifikayla imzala.</li>
-        <li>TV'de geliştirici modunu aç, Tizen Studio'dan TV'ye bağlan ve uygulamayı kur.</li>
-      </ol></details>
+      <h3>Samsung Tizen</h3><p>İmzasız WGT. Tizen Studio ve Samsung sertifikası gerekir. Sürüm 0.13.0.</p>
+      <a class="btn quiet" href="downloads/MolaTV-Samsung-0.13.0-imzasiz.wgt">WGT indir</a>
+      <details><summary>Nasıl kurulur?</summary><p>Paketi bilgisayarda sertifikanla imzala ve geliştirici modundaki TV'ye yükle. <a href="kurulum.html#samsung">Samsung kurulum kılavuzu</a></p></details>
     </article>
-
     <article class="get" data-for="web">
-      <h3>iPhone, Mac ve Windows</h3>
-      <p>Canlı TV, film ve dizi oynatıcısı. Kurulum gerekmez, tarayıcıda açılır. iPhone'da Safari'nin <b>Paylaş</b> menüsünden ana ekrana ekleyebilirsin.</p>
+      <h3>iPhone, iPad, PC ve Mac</h3><p>HTTPS yayınları için web oynatıcısı.</p>
       <a class="btn main" href="uygulama/">Tarayıcıda aç</a>
+      <details><summary>Ana ekrana ekleme</summary><p><a href="kurulum.html#web">Web kurulum kılavuzu</a></p></details>
     </article>
   </section>
-
   <section class="web"><div class="in">
     <h2>Tarayıcı her yayını açmaz</h2>
     <div>

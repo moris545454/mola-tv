@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b20">
+<title>Kurulum ve indirme | Mola TV</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#0b0b20;color:#f7f5fa;font:17px/1.6 system-ui,sans-serif}
+main,nav{max-width:1060px;margin:auto;padding:20px}nav{display:flex;justify-content:space-between;align-items:center}a{color:#f3bda4;text-underline-offset:3px}
+h1,h2,h3{line-height:1.15}h1{font-size:clamp(38px,7vw,72px);margin:24px 0 8px}h2{font-size:28px;margin:0 0 12px}
+.soft{color:#c3c0d2}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;margin:26px 0}
+.card,section{background:#1b1a35;border:1px solid #4a4766;border-radius:20px;padding:22px}
+section{margin:18px 0;scroll-margin-top:16px}h3{margin:0 0 8px;font-size:23px}
+.btn{display:inline-block;background:#f3bda4;color:#2a1a28;border-radius:30px;padding:11px 20px;font-weight:750;text-decoration:none;margin-top:8px}
+.tag{font-size:13px;color:#f3bda4;font-weight:700;letter-spacing:.04em}
+ol{padding-left:24px;margin:12px 0}li{padding:4px 0}li::marker{color:#f3bda4;font-weight:bold}
+details{margin-top:12px}summary{cursor:pointer;color:#f3bda4;font-weight:700}p{margin:8px 0}
+:focus-visible{outline:3px solid white;outline-offset:4px}footer{padding:20px;color:#c3c0d2}
+</style>
+</head>
+<body>
+<nav><strong>Mola TV</strong><a href="index.html">Ana sayfa</a></nav>
+<main>
+<div class="tag">İNDİRME VE KURULUM</div>
+<h1>Cihazını seç</h1>
+<p class="soft">Paketini indir, aşağıdaki adımları izle. Sürümler test amaçlıdır. Model ve işletim sistemi desteği değişebilir.</p>
+<div class="grid">
+<article class="card"><div class="tag">ANDROID · 0.13.3</div><h3>Android TV / Google TV</h3><p class="soft">TV Box, telefon ve tablet için de aynı APK. Android 7 ve üzeri.</p><a class="btn" href="downloads/MolaTV-Android-0.13.3.apk">APK indir</a><p><a href="#android">Kurulum adımları</a></p></article>
+<article class="card"><div class="tag">LG · 0.13.0</div><h3>LG webOS</h3><p class="soft">webOS TV için geliştirici kurulumu. IPK paketi.</p><a class="btn" href="downloads/MolaTV-LG-0.13.0.ipk">IPK indir</a><p><a href="#lg">Kurulum adımları</a></p></article>
+<article class="card"><div class="tag">SAMSUNG · 0.13.0</div><h3>Samsung Tizen</h3><p class="soft">İmzasız WGT. Bilgisayarda geliştirici sertifikasıyla imzalanmalı.</p><a class="btn" href="downloads/MolaTV-Samsung-0.13.0-imzasiz.wgt">WGT indir</a><p><a href="#samsung">Kurulum adımları</a></p></article>
+<article class="card"><div class="tag">WEB</div><h3>iPhone, iPad, PC, Mac</h3><p class="soft">Tarayıcıda çalışan oynatıcı. Uyumlu HTTPS yayınları gerekir.</p><a class="btn" href="uygulama/">Tarayıcıda aç</a><p><a href="#web">Ana ekrana ekleme</a></p></article>
+</div>
+<section id="android"><h2>Android TV, Google TV ve TV Box</h2>
+<ol>
+<li>APK dosyasını indir. USB belleğe kopyalayıp TV'deki dosya yöneticisinden açabilirsin.</li>
+<li>Android isterse <b>Ayarlar → Uygulamalar → Özel uygulama erişimi → Bilinmeyen uygulamaları yükle</b> bölümünden kullandığın dosya yöneticisine izin ver. Menü adı değişebilir.</li>
+<li>Kur'u seç. Telefon ve tablette APK'yi indirdiğin tarayıcıdan veya Dosyalar uygulamasından aç.</li>
+<li>Mola TV'yi aç ve kendi yayın listeni ekle. Ev tuşu için uygulamada <b>Ayarlar → Ana ekran</b> seçeneğini kullan. Sistem destekliyorsa Mola TV'yi seç.</li>
+</ol>
+<details><summary>Telefondan TV'ye kurma</summary><ol>
+<li>Aynı yerel ağda telefonuna Android APK'yi kur.</li>
+<li>TV'de geliştirici seçeneklerini aç. Cihazın desteklediği USB veya kablosuz hata ayıklamayı etkinleştir.</li>
+<li>Telefonda Mola TV → Ayarlar → Televizyona kur bölümünden TV'yi seç. Eşleştirme gerekiyorsa TV'deki kodu kullan ve bağlantıyı onayla.</li>
+<li>İşlem bitince hata ayıklamayı kapat. Cihaz bu bağlantıyı desteklemiyorsa USB bellek yöntemini kullan.</li>
+</ol></details>
+<p class="soft">Güncelleme için aynı imza ve paket adı gerekir. Kurulum çakışırsa önce listelerini yedekle. Bazı TV'ler varsayılan ana ekran seçimini kısıtlar.</p>
+</section>
+<section id="lg"><h2>LG webOS TV</h2>
+<ol>
+<li>TV ve bilgisayarı aynı ağa bağla. <a href="https://webostv.developer.lge.com/">LG geliştirici hesabı</a> oluştur.</li>
+<li>TV'de LG Content Store'dan <b>Developer Mode</b> uygulamasını kur, hesabınla gir ve <b>Dev Mode Status</b>'u aç. TV yeniden başlayabilir.</li>
+<li>Developer Mode içinde <b>Key Server</b>'ı aç. Bilgisayarda <a href="https://webostv.developer.lge.com/develop/getting-started/developer-mode-app">webOS geliştirici araçlarıyla</a> TV'yi ekle ve anahtarı al. Alternatif olarak <a href="https://github.com/webosbrew/dev-manager-desktop">webOS Dev Manager</a> kullanabilirsin.</li>
+<li>IPK dosyasını seçerek yükle ve TV'den Mola TV'yi aç.</li>
+</ol><p class="soft">Geliştirici oturumu sürelidir. Süre dolarsa geliştirici uygulamaları kaldırılabilir. TV'de oturumu zamanında uzat.</p>
+</section>
+<section id="samsung"><h2>Samsung Tizen TV</h2>
+<ol>
+<li>Bilgisayara Tizen Studio, Samsung TV Extension ve Samsung Certificate Extension kur.</li>
+<li>TV'de Apps ekranında geliştirici modunu aç. Bilgisayarın IP adresini gir ve TV'yi yeniden başlat. TV ile bilgisayar aynı ağda olsun.</li>
+<li>Certificate Manager ile kendi Samsung TV sertifika profilini oluştur. Gerekirse TV'nin DUID bilgisini ekle.</li>
+<li>İmzasız WGT'yi Tizen projesi olarak içe aktar, sertifikanla imzalı paket oluştur. Device Manager ile TV'ye bağlan ve yüklemeye izin ver.</li>
+<li>Projeyi TV'de çalıştır. Ayrıntılar için <a href="https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html">Samsung TV kurulum kılavuzuna</a> bak.</li>
+</ol><p class="soft">İndirilen dosya doğrudan TV'ye kurulamaz. Sertifika ve cihaz izinleri gereklidir.</p>
+</section>
+<section id="web"><h2>Tarayıcı ve ana ekran</h2>
+<ol><li><a href="uygulama/">Mola TV web oynatıcısını aç.</a> HTTPS yayın listenin adresini ekle.</li>
+<li>iPhone veya iPad'de Safari → Paylaş → Ana Ekrana Ekle seç.</li>
+<li>Windows ve Mac'te tarayıcı yerleştirmeyi destekliyorsa adres çubuğundaki uygulama yükleme seçeneğini kullan.</li></ol>
+<p class="soft">Tarayıcılar HTTP yayınlarını ve bazı sunucu bağlantılarını engelleyebilir. Böyle durumlarda Android uygulamasını dene.</p>
+</section>
+<footer>Yalnızca izleme hakkın olan yayın listelerini kullan.</footer>
+</main>
+</body>
+</html>
