@@ -13,10 +13,10 @@ window.makeCinema = function (app) {
   // ---- what is on the wall
 
   function build() {
-    var all = app.titles(kind), words = Lists.fold(query), groups = {}, order = [], later = [], own = [];
+    var all = app.titles(kind), words = Lists.fold(query), groups = Object.create(null), order = [], later = [], own = [];
     if (words) {
       words = words.split(' ');
-      all = app.titles('f').concat(app.titles('s')).filter(function (t) { var n = t.plain || (t.plain = ' ' + Lists.fold(t.name)); return words.every(function (w) { return n.indexOf(' ' + w) >= 0; }); });
+      all = (group ? group.items : app.titles('f').concat(app.titles('s'))).filter(function (t) { var n = t.plain || (t.plain = ' ' + Lists.fold(t.name + ' ' + (t.year || ''))); return words.every(function (w) { return n.indexOf(' ' + w) >= 0; }); });
       rows = slices(all.slice(0, 600)); return;
     }
     if (group) { rows = slices(group.items); return; }
@@ -31,6 +31,11 @@ window.makeCinema = function (app) {
     rows = [];
     if (later.length) rows.push({ id: CONTINUE, name: T.goon, items: later });
     if (own.length) rows.push({ id: MINE, name: T.mine, items: own });
+    if (all.length) {
+      var latest = all.slice().sort(function (a, b) { return (b.added || 0) - (a.added || 0); });
+      rows.push({ name: T.latestTitles, items: latest.slice(0, 50) });
+      rows.push({ name: T.allTitles, items: all });
+    }
     rows = rows.concat(order);
   }
   function slices(items) {
@@ -71,7 +76,7 @@ window.makeCinema = function (app) {
     box.style.top = i * d.pitch + 'px'; box.style.height = d.pitch + 'px';
     if (!row.part) {
       var h = el('h3', '', row.name); h.style.height = d.head + 'px'; h.style.left = h.style.right = d.left + 'px'; box.appendChild(h);
-      if (row.items.length > 4) { var b = el('button', 'all', T.every + ' (' + row.items.length + ')'); b.addEventListener('click', function () { whole(row); }); h.appendChild(b); }
+      if (row.items.length) { var b = el('button', 'all', T.every + ' (' + row.items.length + ')'); b.addEventListener('click', function () { whole(row); }); h.appendChild(b); }
     }
     s.style.top = d.head + 'px'; s.style.height = d.h + d.foot + 'px';
     in2.style.width = 2 * d.left + length(row) * (d.w + d.gap) + 'px';
@@ -115,7 +120,7 @@ window.makeCinema = function (app) {
 
   function step(by) { var n = Math.max(0, Math.min(rows.length - 1, r + by)); if (n === r) return false; if (size().grid) cols[n] = cols[r] || 0; r = n; show(); return true; }
   function whole(row) { wallAt = { r: r, cols: cols, top: wall.scrollTop }; group = row; r = 0; cols = {}; refresh(true); }
-  function backToWall() { group = null; query = ''; $('cinemafind').value = ''; var w = wallAt; wallAt = null; r = w ? w.r : 0; cols = w ? w.cols : {}; refresh(true); if (w && touch) { wall.scrollTop = w.top; draw(); } }
+  function backToWall() { clearTimeout(typing); group = null; query = ''; $('cinemafind').value = ''; var w = wallAt; wallAt = null; r = w ? w.r : 0; cols = w ? w.cols : {}; refresh(true); if (w && touch) { wall.scrollTop = w.top; draw(); } }
 
   // ---- the words around it
 
@@ -127,7 +132,7 @@ window.makeCinema = function (app) {
     Array.prototype.forEach.call($('cinematabs').querySelectorAll('button'), function (b, i) {
       b.textContent = names[i]; b.className = (i === (kind === 'f' ? 1 : 2) ? 'chosen' : '') + (onTabs && tab === i ? ' at' : '');
     });
-    $('cinemafind').placeholder = T.findfilm; $('cinemafind').className = onTabs && tab === 3 ? 'at' : ''; $('cinemaset').className = onTabs && tab === 4 ? 'at' : ''; $('cinemaset').setAttribute('aria-label', T.setname);
+    $('cinemafind').placeholder = group ? T.filterTitles : T.findfilm; $('cinemafind').className = onTabs && tab === 3 ? 'at' : ''; $('cinemaset').className = onTabs && tab === 4 ? 'at' : ''; $('cinemaset').setAttribute('aria-label', T.setname);
     $('cinemaclock').textContent = app.clock();
     $('griddle').textContent = group ? group.name + ' · ' + group.items.length : ''; $('griddle').hidden = !group || !isWall;
     $('hero').hidden = !t;
@@ -152,11 +157,12 @@ window.makeCinema = function (app) {
   Array.prototype.forEach.call($('cinematabs').querySelectorAll('button'), function (b, i) { b.addEventListener('click', function () { choose(i); }); });
   function choose(i) {
     if (i === 0) return app.leave();
+    clearTimeout(typing);
     kind = i === 1 ? 'f' : 's'; tab = i; group = null; query = ''; $('cinemafind').value = ''; r = 0; cols = {}; wallAt = null; onTabs = false; page = 'wall'; refresh(true);
   }
   $('cinemaset').addEventListener('click', function () { app.settings(); });
   var typing = 0;
-  $('cinemafind').addEventListener('input', function () { var v = this.value; clearTimeout(typing); typing = setTimeout(function () { query = v; group = null; r = 0; cols = {}; refresh(true); }, 250); });
+  $('cinemafind').addEventListener('input', function () { var v = this.value; clearTimeout(typing); typing = setTimeout(function () { query = v; r = 0; cols = {}; refresh(true); }, 250); });
   $('cinemafind').addEventListener('focus', function () { onTabs = true; tab = 3; show(); });
 
   // ---- one title
@@ -327,6 +333,10 @@ window.makeCinema = function (app) {
     if (!rows.length || (k === 'up' && r === 0)) { onTabs = true; tab = kind === 'f' ? 1 : 2; return show(); }
     if (k === 'up' || k === 'down') return void step(k === 'down' ? 1 : -1);
     var n = length(rows[r]), c = Math.min(cols[r] || 0, n - 1);
+    if (k === 'left' && c === 0 && !rows[r].part) {
+      whole(rows[r]);
+      return $('cinemafind').focus();
+    }
     if (k === 'left' || k === 'right') { c += k === 'right' ? 1 : -1; if (c >= 0 && c < n) { cols[r] = c; show(); } return; }
     if (k === 'ok') { if (isMore(rows[r], c)) whole(rows[r]); else openTitle(rows[r].items[c]); }
   }

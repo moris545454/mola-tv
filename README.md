@@ -6,9 +6,9 @@ Android TV ve Google TV için ana ekran ve IPTV oynatıcı: canlı TV, film ve d
 
 | Cihaz | Dosya |
 | --- | --- |
-| Android 7+ televizyon, kutu, telefon ve tablet | `MolaTV-Android-0.11.0.apk` |
-| LG televizyon, webOS 3+ | `MolaTV-LG-0.11.0.ipk` |
-| Samsung televizyon, Tizen 3+ | `MolaTV-Samsung-0.11.0-imzasiz.wgt`, önce kendi sertifikanla imzalaman gerekir |
+| Android 7+ televizyon, kutu, telefon ve tablet | `MolaTV-Android-0.12.0.apk` |
+| LG televizyon, webOS 3+ | `MolaTV-LG-0.12.0.ipk` |
+| Samsung televizyon, Tizen 3+ | `MolaTV-Samsung-0.12.0-imzasiz.wgt`, önce kendi sertifikanla imzalaman gerekir |
 | iPhone, Mac, Windows | [Tarayıcıda aç](https://moris545454.github.io/mola-tv/uygulama/) |
 
 Dosyalar [son sürümde](https://github.com/moris545454/mola-tv/releases/latest), kurulum adımları sitede. Gerçek televizyonlarda henüz denenmedi. Roku, Apple TV ve VIDAA'da çalışmaz.
