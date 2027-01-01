@@ -230,7 +230,8 @@
           var id = v.stream_id || v.series_id, name = split(String(v.name || v.title || '').trim()), rating = parseFloat(v.rating);
           return !id ? null : {
             k: film ? 'f' : 's', key: (film ? 'f/' : 's/') + id, id: String(id), name: name[0], group: groups[v.category_id] || '', poster: picture(v.stream_icon || v.cover),
-            year: /^\d{4}/.test(v.year || v.releaseDate || '') ? String(v.year || v.releaseDate).slice(0, 4) : name[1], added: Math.max(Number(v.added) || 0, Number(v.last_modified) || 0), rating: rating > 0 ? rating.toFixed(1) : '',
+            year: /^\d{4}/.test(v.year || v.releaseDate || '') ? String(v.year || v.releaseDate).slice(0, 4) : name[1], genre: String(v.genre || ''), minutes: Math.floor((Number(v.duration_secs) || 0) / 60),
+            added: Math.max(Number(v.added) || 0, Number(v.last_modified) || 0), rating: rating > 0 ? rating.toFixed(1) : '',
             url: film ? a.server + '/movie/' + way + id + '.' + (v.container_extension || 'mp4') : '',
           };
         }).filter(Boolean);

@@ -4,6 +4,54 @@ window.makeCinema = function (app) {
   var T = app.T, $ = app.$, video = app.video, touch = app.touch;
   var kind = 'f', page = 'wall', rows = [], r = 0, cols = {}, onTabs = false, tab = 1, query = '', group = null, title = null, season = 0, wallAt = null, opened = 0;
   var seen = app.keep('seen') || {}, mine = app.keep('mine') || {};
+  var watched = app.keep('watched') || {}, tracked = app.keep('tracked') || {};
+  function rememberEpisodes(t) {
+    if (!mine[id(t)] || !t.eps || !t.eps.length) return;
+    tracked[id(t)] = t.eps.map(function (e) { return e.s + '/' + e.n; });
+    app.keep('tracked', tracked);
+  }
+  function newEpisode(t) {
+    var known = tracked[id(t)];
+    if (!mine[id(t)] || !t.eps) return false;
+    if (!known) { rememberEpisodes(t); return false; }
+    return t.eps.some(function (e) { return known.indexOf(e.s + '/' + e.n) < 0; });
+  }
+  function checkSeries(t) {
+    if (!mine[id(t)] || t.eps || t.checking || !t.id) return;
+    var account = app.account(t.source);
+    if (!account) return;
+    t.checking = true;
+    Lists.details(account, t).then(function (x) {
+      t.eps = x.eps;
+      t.checking = false;
+      if (title === t || !tracked[id(t)]) rememberEpisodes(t);
+      if (page === 'wall' && !group && !query && kind !== 'f' && !$('cinema').hidden) refresh(false);
+    }, function () { t.checking = false; });
+  }
+  function selections(all) {
+    var unplayed = all.filter(function (t) { return !watched[id(t)]; });
+    var now = Math.floor(Date.now() / 1000), day = Math.floor(now / 86400);
+    function shelf(name, items) { if (items.length) rows.push({ name: name, items: items }); }
+    shelf(T.watched, all.filter(function (t) { return watched[id(t)]; }));
+    if (!unplayed.length) return;
+    shelf(T.discover_today, [unplayed[day % unplayed.length]]);
+    var random = unplayed.slice();
+    for (var i = 0; i < Math.min(12, random.length); i++) {
+      var j = i + Math.floor(Math.random() * (random.length - i)), item = random[j];
+      random[j] = random[i]; random[i] = item;
+    }
+    shelf(T.discover_lucky, random.slice(0, 12));
+    shelf(T.discover_best, unplayed.filter(function (t) { return +t.rating >= 8; }));
+    shelf(T.discover_short, unplayed.filter(function (t) { return t.k === 'f' && t.minutes > 0 && t.minutes < 90; }));
+    shelf(T.discover_week, unplayed.filter(function (t) { return t.added >= now - 604800 && t.added <= now; }));
+    shelf(T.discover_unseen, unplayed);
+    function mood(tags) {
+      return unplayed.filter(function (t) { return tags.test(Lists.fold(t.group + ' ' + (t.genre || ''))); });
+    }
+    shelf(T.discover_laugh, mood(/komedi|comedy/));
+    shelf(T.discover_thrill, mood(/aksiyon|action|gerilim|thriller/));
+    shelf(T.discover_relax, mood(/aile|family|animasyon|animation/));
+  }
   var CONTINUE = 'c', MINE = 'm', SHOWN = 40;
 
   function el(tag, name, text) { var e = document.createElement(tag); if (name) e.className = name; if (text !== undefined) e.textContent = text; return e; }
@@ -13,7 +61,7 @@ window.makeCinema = function (app) {
   // ---- what is on the wall
 
   function build() {
-    var all = app.titles(kind), words = Lists.fold(query), groups = Object.create(null), order = [], later = [], own = [];
+    var all = kind === "d" ? app.titles("f").concat(app.titles("s")) : app.titles(kind), words = Lists.fold(query), groups = Object.create(null), order = [], later = [], own = [];
     if (words) {
       words = words.split(' ');
       all = (group ? group.items : app.titles('f').concat(app.titles('s'))).filter(function (t) { var n = t.plain || (t.plain = ' ' + Lists.fold(t.name + ' ' + (t.year || ''))); return words.every(function (w) { return n.indexOf(' ' + w) >= 0; }); });
@@ -29,6 +77,12 @@ window.makeCinema = function (app) {
     });
     later.sort(function (a, b) { return seen[id(b)].t - seen[id(a)].t; });
     rows = [];
+    if (kind !== 'f') {
+      own.filter(function (t) { return t.k === 's'; }).forEach(checkSeries);
+      var premieres = own.filter(newEpisode);
+      if (premieres.length) rows.push({ name: T.new_episodes, items: premieres });
+    }
+    if (kind === 'd') { selections(all); return; }
     if (later.length) rows.push({ id: CONTINUE, name: T.goon, items: later });
     if (own.length) rows.push({ id: MINE, name: T.mine, items: own });
     if (all.length) {
@@ -36,6 +90,8 @@ window.makeCinema = function (app) {
       rows.push({ name: T.latestTitles, items: latest.slice(0, 50) });
       rows.push({ name: T.allTitles, items: all });
     }
+    var completed = all.filter(function (t) { return watched[id(t)]; });
+    if (completed.length) rows.push({ name: T.watched, items: completed });
     rows = rows.concat(order);
   }
   function slices(items) {
@@ -127,12 +183,12 @@ window.makeCinema = function (app) {
   function here() { var row = rows[r]; if (!row) return null; var c = Math.min(cols[r] || 0, length(row) - 1); return isMore(row, c) ? null : row.items[c]; }
   var heroOf = null;
   function show() {
-    var isWall = page === 'wall', d = size(), t = isWall && !d.grid && !touch ? here() : null, names = [T.livetv, T.films, T.series];
+    var isWall = page === 'wall', d = size(), t = isWall && !d.grid && !touch ? here() : null, names = [T.livetv, T.films, T.series, T.discover];
     $('cinema').className = (d.grid ? 'grid ' : '') + (page === 'title' ? 'one' : '') + (!touch ? ' remote' : '');
     Array.prototype.forEach.call($('cinematabs').querySelectorAll('button'), function (b, i) {
-      b.textContent = names[i]; b.className = (i === (kind === 'f' ? 1 : 2) ? 'chosen' : '') + (onTabs && tab === i ? ' at' : '');
+      b.textContent = names[i]; b.className = (i === (kind === 'f' ? 1 : kind === 's' ? 2 : 3) ? 'chosen' : '') + (onTabs && tab === i ? ' at' : '');
     });
-    $('cinemafind').placeholder = group ? T.filterTitles : T.findfilm; $('cinemafind').className = onTabs && tab === 3 ? 'at' : ''; $('cinemaset').className = onTabs && tab === 4 ? 'at' : ''; $('cinemaset').setAttribute('aria-label', T.setname);
+    $('cinemafind').placeholder = group ? T.filterTitles : T.findfilm; $('cinemafind').className = onTabs && tab === 4 ? 'at' : ''; $('cinemaset').className = onTabs && tab === 5 ? 'at' : ''; $('cinemaset').setAttribute('aria-label', T.setname);
     $('cinemaclock').textContent = app.clock();
     $('griddle').textContent = group ? group.name + ' · ' + group.items.length : ''; $('griddle').hidden = !group || !isWall;
     $('hero').hidden = !t;
@@ -158,16 +214,17 @@ window.makeCinema = function (app) {
   function choose(i) {
     if (i === 0) return app.leave();
     clearTimeout(typing);
-    kind = i === 1 ? 'f' : 's'; tab = i; group = null; query = ''; $('cinemafind').value = ''; r = 0; cols = {}; wallAt = null; onTabs = false; page = 'wall'; refresh(true);
+    kind = i === 1 ? 'f' : i === 2 ? 's' : 'd'; tab = i; group = null; query = ''; $('cinemafind').value = ''; r = 0; cols = {}; wallAt = null; onTabs = false; page = 'wall'; refresh(true);
   }
   $('cinemaset').addEventListener('click', function () { app.settings(); });
   var typing = 0;
   $('cinemafind').addEventListener('input', function () { var v = this.value; clearTimeout(typing); typing = setTimeout(function () { query = v; r = 0; cols = {}; refresh(true); }, 250); });
-  $('cinemafind').addEventListener('focus', function () { onTabs = true; tab = 3; show(); });
+  $('cinemafind').addEventListener('focus', function () { onTabs = true; tab = 4; show(); });
 
   // ---- one title
 
   function openTitle(t) {
+    rememberEpisodes(t);
     title = t; page = 'title'; opened++; var mark = opened, s = seen[id(t)], a = app.account(t.source);
     if (t.k === 's') season = s && s.s || (t.eps && t.eps.length ? t.eps[0].s : 0);
     drawTitle(); show(); $('title').scrollTop = 0; focusFirst();
@@ -175,6 +232,7 @@ window.makeCinema = function (app) {
       Lists.details(a, t).then(function (x) {
         t.plot = x.plot; t.genre = x.genre; t.minutes = x.minutes; if (t.k === 's') t.eps = x.eps;
         if (mark !== opened || title !== t) return;
+        rememberEpisodes(t);
         if (t.k === 's' && !season) season = x.eps.length ? x.eps[0].s : 0;
         drawTitle(); focusFirst();
       }, function () { t.failed = 1; if (mark === opened && title === t) drawTitle(); });
@@ -194,6 +252,7 @@ window.makeCinema = function (app) {
     $('titlename').textContent = t.name; $('titlemeta').textContent = meta(t); $('titleplot').textContent = t.plot || '';
     play.textContent = (started ? T.play : T.watch) + (e ? '  ' + code(e) : started ? '  ' + time(s.at) : '');
     play.hidden = t.k === 's' && !e;
+    $('titlewatched').textContent = watched[id(t)] ? T.undo_seen : T.mark_seen;
     $('titlemine').textContent = mine[id(t)] ? T.unmine : T.addmine; $('titlestart').textContent = T.restart; $('titlestart').hidden = !started || t.k === 's';
     var box = $('seasons'), list = $('episodes'), all = {}, order = [];
     box.innerHTML = ''; list.innerHTML = '';
@@ -210,7 +269,14 @@ window.makeCinema = function (app) {
   }
   $('titleplay').addEventListener('click', function () { start(title, title.k === 's' ? next(title) : null, true); });
   $('titlestart').addEventListener('click', function () { start(title, null, false); });
-  $('titlemine').addEventListener('click', function () { var k = id(title); if (mine[k]) delete mine[k]; else mine[k] = 1; app.keep('mine', mine); drawTitle(); });
+  $('titlewatched').addEventListener('click', function () {
+    var key = id(title);
+    if (watched[key]) delete watched[key];
+    else { watched[key] = true; delete seen[key]; app.keep('seen', seen); }
+    app.keep('watched', watched);
+    drawTitle();
+  });
+  $('titlemine').addEventListener('click', function () { var k = id(title); if (mine[k]) delete mine[k]; else mine[k] = 1; app.keep('mine', mine); rememberEpisodes(title); drawTitle(); });
   $('titleback2').addEventListener('click', function () { back(); });
 
   // ---- playing it
@@ -235,6 +301,7 @@ window.makeCinema = function (app) {
     s.at = at; s.of = of; s.t = Date.now(); s.done = 0;
     if (e) { s.s = e.s; s.n = e.n; s.e = s.e || {}; s.e[e.s + '-' + e.n] = Math.round(at / of * 1000) / 1000; }
     if (at / of > .95) { var n = after(); if (n) { s.s = n.s; s.n = n.n; s.at = 0; s.of = of; } else s.done = 1; }
+    if (s.done && t.k === 'f' && !watched[k]) { watched[k] = true; app.keep('watched', watched); }
     seen[k] = s; saved = Date.now();
     var keys = Object.keys(seen); if (keys.length > 300) { keys.sort(function (a, b) { return seen[a].t - seen[b].t; }); delete seen[keys[0]]; }
     app.keep('seen', seen);
@@ -293,7 +360,7 @@ window.makeCinema = function (app) {
 
   function back() {
     if (film) { if (open && ok && !video.paused && !app.size().tall && !touch) { open = false; return reel(); } return stop(); }
-    if (page === 'title') { page = 'wall'; title = null; opened++; if (document.activeElement) document.activeElement.blur(); show(); return; }
+    if (page === 'title') { page = 'wall'; title = null; opened++; if (document.activeElement) document.activeElement.blur(); refresh(false); return; }
     if (group || query.trim()) return backToWall();
     app.leave();
   }
@@ -325,12 +392,12 @@ window.makeCinema = function (app) {
     if (k === 'back') return back();
     if (page === 'title') { if (k === 'ok') { if (document.activeElement && document.activeElement.click) document.activeElement.click(); } else around(k); return; }
     if (onTabs) {
-      if (k === 'left' || k === 'right') tab = Math.max(0, Math.min(4, tab + (k === 'right' ? 1 : -1)));
+      if (k === 'left' || k === 'right') tab = Math.max(0, Math.min(5, tab + (k === 'right' ? 1 : -1)));
       else if (k === 'down') { if (rows.length) onTabs = false; }
-      else if (k === 'ok') { if (tab === 3) return $('cinemafind').focus(); if (tab === 4) return app.settings(); return choose(tab); }
+      else if (k === 'ok') { if (tab === 4) return $('cinemafind').focus(); if (tab === 5) return app.settings(); return choose(tab); }
       return show();
     }
-    if (!rows.length || (k === 'up' && r === 0)) { onTabs = true; tab = kind === 'f' ? 1 : 2; return show(); }
+    if (!rows.length || (k === 'up' && r === 0)) { onTabs = true; tab = kind === 'f' ? 1 : kind === 's' ? 2 : 3; return show(); }
     if (k === 'up' || k === 'down') return void step(k === 'down' ? 1 : -1);
     var n = length(rows[r]), c = Math.min(cols[r] || 0, n - 1);
     if (k === 'left' && c === 0 && !rows[r].part) {
@@ -345,7 +412,7 @@ window.makeCinema = function (app) {
   function faster() { var now = Date.now(); presses = now - pressed < 600 ? presses + 1 : 0; pressed = now; return presses < 6 ? 1 : presses < 16 ? 3 : 9; }
 
   return {
-    enter: function (k) { kind = k || kind; tab = kind === 'f' ? 1 : 2; page = 'wall'; group = null; query = ''; $('cinemafind').value = ''; r = 0; cols = {}; onTabs = false; heroOf = null; $('cinema').hidden = false; refresh(true); if (!rows.length) { onTabs = true; show(); } },
+    enter: function (k) { kind = k || kind; tab = kind === 'f' ? 1 : kind === 's' ? 2 : 3; page = 'wall'; group = null; query = ''; $('cinemafind').value = ''; r = 0; cols = {}; onTabs = false; heroOf = null; $('cinema').hidden = false; refresh(true); if (!rows.length) { onTabs = true; show(); } },
     exit: function () { if (film) stop(); $('cinema').hidden = true; page = 'wall'; title = null; clear(); if (document.activeElement) document.activeElement.blur(); },
     refresh: function () { if (!$('cinema').hidden && page === 'wall') { var had = rows.length; build(); r = Math.min(r, Math.max(0, rows.length - 1)); clear(); if (!had && rows.length) onTabs = false; show(); } },
     resize: function () { if (!$('cinema').hidden) { build(); r = Math.min(r, Math.max(0, rows.length - 1)); clear(); show(); reel(); } },

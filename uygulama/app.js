@@ -1,7 +1,7 @@
 // Mola TV for LG (webOS), Samsung (Tizen) and browsers: state, player, remote, touch and pages.
 (function () {
   'use strict';
-  var VERSION = '0.11.0', $ = function (id) { return document.getElementById(id); };
+  var VERSION = '0.13.5', $ = function (id) { return document.getElementById(id); };
   function keep(key, value) { try { if (value === undefined) return JSON.parse(localStorage.getItem('mola.' + key)); localStorage.setItem('mola.' + key, JSON.stringify(value)); } catch (e) { return null; } }
   var O = keep('options') || {}, TR = O.language ? O.language === 'tr' : /^tr/i.test(navigator.language || 'tr'), LOCALE = TR ? 'tr' : O.language ? 'en-GB' : [];
   var T = TR ? {
@@ -9,6 +9,7 @@
     failed: 'Bu kanal şu an açılmıyor', failedhelp: 'Yeniden denemek için OK, ya da başka bir kanal seç.', failedwhy: 'Yeniden denemek için OK, nedeni için ▶, ya da başka bir kanal seç.', failedtouch: 'Yeniden denemek için dokun.', failedweb: 'Yayın http ile geliyor, tarayıcı bunu bu sayfada açmaz. TV veya Android uygulamasında açılır.', homenote: 'Listeni telefondan gönder: aynı Wi-Fi\'da # adresini aç.', webnote: 'Tarayıcıda yalnızca https ile başlayan listeler ve yayınlar açılır. Diğerleri için uygulamayı indir.', sample: 'Örnek kanallarla dene', nofav: 'Henüz favorin yok', live: 'CANLI', paused: 'DURAKLATILDI', unmute: 'Sesi açmak için dokun',
     list: 'Kanallar', star: 'Favorilere ekle', unstar: 'Favorilerden çıkar', prev: 'Önceki kanal', pause: 'Duraklat', play: 'Devam et', next: 'Sonraki kanal', search: 'Kanal ara', back: 'Geri', sure: 'Emin misin?', del: 'Sil', refresh: 'Yenile', channels: 'kanal',
     link: 'Bağlantı', account: 'Hesap', file: 'Dosya', flink: 'M3U bağlantısı', fserver: 'Sunucu adresi', fuser: 'Kullanıcı adı', fpass: 'Şifre', ffile: 'M3U dosyası', fname: 'Kaynağın adı (isteğe bağlı)', add: 'Ekle', adding: 'Kanallar alınıyor…', ready: 'hazır', nonet: 'Liste alınamadı',
+    discover: "Keşfet", watched: "İzlediklerim", mark_seen: "İzledim", undo_seen: "✓ İzledim", new_episodes: "Yeni bölüm geldi", discover_today: "Keşfet · Günün seçimi", discover_lucky: "Şansına izle", discover_best: "8 ve üzeri puan", discover_short: "90 dakikadan kısa", discover_week: "Son 7 gün", discover_unseen: "Henüz izlemediklerim", discover_laugh: "Gülmek istiyorum", discover_thrill: "Biraz heyecan", discover_relax: "Ailece izleyelim",
     livetv: 'Canlı TV', films: 'Filmler', latestTitles: 'Son eklenenler', allTitles: 'Tüm içerikler', filterTitles: 'Ad veya yıl ile filtrele', series: 'Diziler', film: 'film', serie: 'dizi', hintfilms: '◀ Filmler, diziler, gruplar · OK Tam ekran', findfilm: 'Film ya da dizi ara', goon: 'Devam et', mine: 'Listem', addmine: 'Listeme ekle', unmine: 'Listemden çıkar', every: 'Tümü', others: 'Diğer', minutes: 'dk', watch: 'Oynat', restart: 'Baştan başlat', season: 'sezon', episode: 'bölüm', s: 'S', b: 'B', nextep: 'Sonraki bölüm', sound: 'Ses', subs: 'Altyazı', off: 'kapalı',
     filmscoming: 'Filmler ve diziler alınıyor…', filmsfailed: 'Filmler ve diziler alınamadı. Kaynaklar bölümünden Yenile ile tekrar dene.', nofilms: 'Listelerinde film yok', noseries: 'Listelerinde dizi yok', nofound: 'Böyle bir film ya da dizi yok', epscoming: 'Bölümler alınıyor…', epsfailed: 'Bölümler alınamadı', noeps: 'Bölüm yok', filmloading: 'Film açılıyor…', filmfailed: 'Bu film açılmıyor', filmweb: 'Film http ile geliyor, tarayıcı bunu bu sayfada açmaz. TV veya Android uygulamasında açılır.', filmhelp: 'Dosya bulunamadı ya da bu cihaz biçimini desteklemiyor.',
     hello: ['İyi geceler', 'Günaydın', 'İyi günler', 'İyi akşamlar'],
@@ -18,6 +19,7 @@
     failed: 'This channel does not open now', failedhelp: 'Press OK to try again, or choose another channel.', failedwhy: 'OK tries again, ▶ tells why, or choose another channel.', failedtouch: 'Tap to try again.', failedweb: 'This channel comes over http, which the browser does not open on this page. The TV and Android apps do.', homenote: 'Send your list from the phone: open # on the same Wi-Fi.', webnote: 'The browser only opens lists and channels that start with https. Get the app for the others.', sample: 'Try sample channels', nofav: 'No favourites yet', live: 'LIVE', paused: 'PAUSED', unmute: 'Tap for sound',
     list: 'Channels', star: 'Add to favourites', unstar: 'Remove from favourites', prev: 'Previous channel', pause: 'Pause', play: 'Resume', next: 'Next channel', search: 'Search channels', back: 'Back', sure: 'Are you sure?', del: 'Delete', refresh: 'Refresh', channels: 'channels',
     link: 'Link', account: 'Account', file: 'File', flink: 'M3U link', fserver: 'Server address', fuser: 'User name', fpass: 'Password', ffile: 'M3U file', fname: 'Name of the source (optional)', add: 'Add', adding: 'Getting the channels…', ready: 'ready', nonet: 'The list did not load',
+    discover: "Discover", watched: "Watched", mark_seen: "Mark watched", undo_seen: "✓ Watched", new_episodes: "New episodes", discover_today: "Discover · Pick of the day", discover_lucky: "Surprise me", discover_best: "Rated 8+", discover_short: "Under 90 minutes", discover_week: "Last 7 days", discover_unseen: "Unwatched", discover_laugh: "Make me laugh", discover_thrill: "Thrills", discover_relax: "Family time",
     livetv: 'Live TV', films: 'Films', latestTitles: 'Recently added', allTitles: 'All titles', filterTitles: 'Filter by title or year', series: 'Series', film: 'films', serie: 'series', hintfilms: '◀ Films, series, groups · OK Full screen', findfilm: 'Search films and series', goon: 'Continue', mine: 'My list', addmine: 'Add to my list', unmine: 'Remove from my list', every: 'All', others: 'Other', minutes: 'min', watch: 'Play', restart: 'From the start', season: 'season', episode: 'episode', s: 'S', b: 'E', nextep: 'Next episode', sound: 'Sound', subs: 'Subtitles', off: 'off',
     filmscoming: 'Getting films and series…', filmsfailed: 'Films and series did not load. Try Refresh in Sources.', nofilms: 'Your lists have no films', noseries: 'Your lists have no series', nofound: 'No such film or series', epscoming: 'Getting the episodes…', epsfailed: 'The episodes did not load', noeps: 'No episodes', filmloading: 'Opening the film…', filmfailed: 'This film does not open', filmweb: 'This film comes over http, which the browser does not open on this page. The TV and Android apps do.', filmhelp: 'The file is missing, or this device does not know its format.',
     hello: ['Good night', 'Good morning', 'Good afternoon', 'Good evening'],
@@ -227,8 +229,23 @@
   }
   // What the settings leave out: other lists, hidden categories, and locked ones until the PIN is entered
   function chosenSources() { var one = sources.filter(function (s) { return s.id === O.shown; }); return one.length ? one : sources; }
-  function isLocked(mark, group) { return !!O.pin && !unlocked && !!(O.locked || {})[mark + (group || '')]; }
-  function blocked(mark, group) { return !!(O.hidden || {})[mark + (group || '')] || isLocked(mark, group); }
+  var adultCache = Object.create(null), adultCacheCount = 0;
+  function adultGroup(group) {
+    var key = '/' + (group || '');
+    if (adultCache[key] !== undefined) return adultCache[key];
+    if (adultCacheCount > 2048) { adultCache = Object.create(null); adultCacheCount = 0; }
+    adultCacheCount++;
+    var s = (group || '').toLowerCase().replace(/ı/g, 'i');
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    else s = s.replace(/[ş]/g, 's').replace(/[ü]/g, 'u').replace(/[ö]/g, 'o').replace(/[ç]/g, 'c').replace(/[ğ]/g, 'g');
+    var age = s.replace(/[^a-z0-9+]+/g, ' ');
+    if (/(^| )(18\+|\+18|18plus|18ustu|18yasa|18yas)( |$)/.test(age)) return adultCache[key] = true;
+    return adultCache[key] = s.split(/[^a-z0-9]+/).some(function (w) {
+      return /^(adult|adults|erotic|erotica|erotika|sex|seks|sexes|hentai|nsfw|yetiskin|adulto|adultos|adulte|adultes|erwachsene)$/.test(w) || /^(porn|erotik)/.test(w) || w === 'xxx';
+    });
+  }
+  function isLocked(mark, group) { return !!O.pin && !unlocked && (!!(O.locked || {})[mark + (group || '')] || (!!O.lockAdult && adultGroup(group))); }
+  function blocked(mark, group) { return !!(O.hidden || {})[mark + (group || '')] || (!!O.hideAdult && adultGroup(group)) || isLocked(mark, group); }
   function groupsOf(mark, withLocked) {
     var seen = {}, out = [], kind = mark.charAt(0);
     chosenSources().forEach(function (s) {
@@ -883,7 +900,7 @@
     clear: function (which) { if (which !== 'live') return cinema.clear(which); recent = []; noted = playing; keep('recent', recent); try { localStorage.removeItem('mola.last'); } catch (e) { /* nothing was kept */ } collect(); },
     changed: function (key) {
       chipMark = '';
-      if (key === 'shown' || key === 'sort' || key === 'hidden' || key === 'locked') drop();
+      if (key === 'shown' || key === 'sort' || key === 'hidden' || key === 'locked' || key === 'hideAdult' || key === 'lockAdult') drop();
       else if (key === 'format') { if (playing && state !== 'off') { tries = 0; form = 0; open(); } }
       else if (key === 'shift') { guide = {}; sources.forEach(function (s) { if (s.sample && window.Sample) guide[s.id] = sampleGuide(); else if (loaded[s.id]) fetchGuide(s.id, loaded[s.id].guide); }); }
       else if (/^cue/.test(key)) { cueStyle(); if (key === 'cues') { cueChosen = false; autoCue(); } }

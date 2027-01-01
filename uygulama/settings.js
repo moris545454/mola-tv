@@ -9,6 +9,7 @@ window.makeSettings = function (app) {
     shown: 'Gösterilen liste', shownAbout: 'Birden çok listen varsa yalnızca birini gösterebilirsin.', allLists: 'Tüm listeler',
     sort: 'Kanal sıralaması', sortAbout: 'Kanal numaraları da bu sıraya göre verilir.', sorts: { '': 'Listedeki sıra', up: 'A\'dan Z\'ye', down: 'Z\'den A\'ya' },
     hidelive: 'Canlı kategorileri gizle', hidefilms: 'Film kategorilerini gizle', hideseries: 'Dizi kategorilerini gizle', hideAbout: 'Gizlenen kategoriler listelerde ve aramada görünmez.',
+    hideAdult: 'Yetişkin kategorilerini otomatik gizle', lockAdult: 'Yetişkin kategorilerini otomatik kilitle', adultAbout: 'Adult, 18+, XXX, Erotik gibi adları canlı TV, film ve dizilerde eşleştirir.',
     noneHidden: 'Gizlenen yok', someHidden: ' gizli', hidden: 'Gizli', visible: 'Görünüyor', hideAll: 'Tümünü gizle', showAll: 'Tümünü göster', inside: ' yayın var', none: 'Kategori yok',
     refresh: 'Otomatik yenileme', refreshAbout: 'Listeler bu aralıkla kendiliğinden yeniden alınır.', days: { 0: 'Her açılışta', 1: 'Her gün', 3: '3 günde bir', 7: 'Haftada bir' },
     parents: 'Ebeveyn kontrolü', parentsAbout: 'Seçtiğin kategoriler PIN girilmeden görünmez.', pinChoose: 'PIN belirle', pinAbout: '4 haneli bir PIN seç. Unutursan uygulamanın verilerini silmen gerekir.',
@@ -32,6 +33,7 @@ window.makeSettings = function (app) {
     shown: 'Shown list', shownAbout: 'With more than one list, you can show only one of them.', allLists: 'All lists',
     sort: 'Channel order', sortAbout: 'The channel numbers follow this order too.', sorts: { '': 'As in the list', up: 'A to Z', down: 'Z to A' },
     hidelive: 'Hide live categories', hidefilms: 'Hide film categories', hideseries: 'Hide series categories', hideAbout: 'Hidden categories do not show in lists or search.',
+    hideAdult: 'Automatically hide adult categories', lockAdult: 'Automatically lock adult categories', adultAbout: 'Matches names such as Adult, 18+, XXX and Erotik across live TV, films and series.',
     noneHidden: 'None hidden', someHidden: ' hidden', hidden: 'Hidden', visible: 'Shown', hideAll: 'Hide all', showAll: 'Show all', inside: ' entries', none: 'No categories',
     refresh: 'Automatic refresh', refreshAbout: 'Lists are fetched again by themselves this often.', days: { 0: 'At every start', 1: 'Every day', 3: 'Every 3 days', 7: 'Every week' },
     parents: 'Parental control', parentsAbout: 'The categories you choose stay hidden without the PIN.', pinChoose: 'Set a PIN', pinAbout: 'Choose a PIN of 4 digits. If you forget it, you have to delete the data of the app.',
@@ -113,7 +115,7 @@ window.makeSettings = function (app) {
       ];
       case 'lists':
         var one = app.sources().filter(function (s) { return s.id === O.shown; })[0];
-        return [door('shown', one ? one.name : T.allLists, T.shownAbout), door('sort', T.sorts[O.sort || ''], T.sortAbout), door('hidelive', hiddenIn('live'), T.hideAbout), door('hidefilms', hiddenIn('films'), T.hideAbout), door('hideseries', hiddenIn('series'), T.hideAbout), door('refresh', O.refresh === '-1' ? T.off : T.days[O.refresh || 1], T.refreshAbout)];
+        return [door('shown', one ? one.name : T.allLists, T.shownAbout), door('sort', T.sorts[O.sort || ''], T.sortAbout), door('hidelive', hiddenIn('live'), T.hideAbout), door('hidefilms', hiddenIn('films'), T.hideAbout), door('hideseries', hiddenIn('series'), T.hideAbout), flip('hideAdult', T.hideAdult, T.adultAbout), door('refresh', O.refresh === '-1' ? T.off : T.days[O.refresh || 1], T.refreshAbout)];
       case 'shown': some[''] = T.allLists; app.sources().forEach(function (s) { some[s.id] = s.name; }); return pick('shown', some, T.shownAbout);
       case 'sort': return pick('sort', T.sorts, T.sortAbout);
       case 'hidelive': return hiding('live');
@@ -121,7 +123,7 @@ window.makeSettings = function (app) {
       case 'hideseries': return hiding('series');
       case 'refresh': return [['0', T.days[0]], ['1', T.days[1]], ['3', T.days[3]], ['7', T.days[7]], ['-1', T.off]].map(function (d) { return { name: d[1], about: T.refreshAbout, chosen: (O.refresh || '1') === d[0], act: function () { O.refresh = d[0]; save(); go('lists'); } }; });
       case 'parents': return !O.pin ? [{ name: T.pinChoose, about: T.pinAbout, act: choosePin }] : [
-        door('locklive', lockedIn('live'), T.lockAbout), door('lockfilms', lockedIn('films'), T.lockAbout), door('lockseries', lockedIn('series'), T.lockAbout),
+        door('locklive', lockedIn('live'), T.lockAbout), door('lockfilms', lockedIn('films'), T.lockAbout), door('lockseries', lockedIn('series'), T.lockAbout), flip('lockAdult', T.lockAdult, T.adultAbout),
         { name: T.unlock, value: app.isOpen() ? T.on : T.off, about: T.unlockAbout, act: function () { app.setOpen(!app.isOpen()); draw(); } },
         { name: T.pinChange, about: T.pinAbout, act: choosePin }, { name: T.pinOff, about: T.pinOffAbout, act: function () { delete O.pin; save(); app.changed('locked'); places.parents = 0; draw(); } }];
       case 'locklive': return locking('live');
