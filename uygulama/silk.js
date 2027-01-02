@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var CURVE = [
-    'uniform float uT, uGust, uShift;',
+    'uniform float uT, uGust, uShift, uWide;',
     'float aside(){ return clamp(-uShift/230.,0.,1.); }',
     'float curve(float y){ float k=(1.-.55*smoothstep(560.,1000.,y))*(1.-.45*aside()); return 890.+uShift+k*(118.*sin(y*.0046+.55+uT*.17)+44.*sin(y*.0105-uT*.24))+uGust*34.*sin(y*.012-uT*5.); }',
   ].join('\n');
@@ -29,9 +29,12 @@
     'float twist1(float u){ return cold()?u*5.2+1.4+uT*.16:u*4.4+.2-uT*.13+.5*sin(u*4.+uT*.16); }',
     'vec2 curtain(float u){',
     '  float y=mix(-110.,1190.,u), th=twist1(u), v=a.z*2.-1., w=(cold()?56.:mix(62.,138.,.5+.5*sin(u*4.6+2.+uT*.09)))*(1.-.25*aside());',
-    '  return vec2(curve(y)+(cold()?-34.+26.*sin(u*7.+uT*.2):0.)+v*w*cos(th)+(v*v-.4)*w*.4*sin(th)+2.*sin(u*24.+a.w*6.+uT*.5),y);',
+    '  float bend=45.*sin(y*.0056+.5+uT*.20)+15.*sin(y*.010-uT*.21)+uGust*9.*sin(u*14.-uT*4.);',
+    '  float dx=bend+(cold()?-22.+23.*sin(u*7.+uT*.2):0.)+(cold()?24.:44.+15.*sin(u*6.+uT*.21))*(v*cos(th)+(v*v-.4)*.50*sin(th));',
+    '  vec2 live=vec2(1004.+dx*inversesqrt(1.+dx*dx/(76.*76.)),y);',
+    '  return mix(vec2(curve(y)+(cold()?-34.+26.*sin(u*7.+uT*.2):0.)+v*w*cos(th)+(v*v-.4)*w*.4*sin(th)+2.*sin(u*24.+a.w*6.+uT*.5),y),live,smoothstep(0.,1.,uWide));',
     '}',
-    'vec2 line(float u){ float k=sin(3.14159*u); return vec2(mix(112.,uLine,u),918.+(a.z-.5)*4.+k*(a.y-.25)*20.*sin(u*10.+a.w*6.3-uT*1.5)); }',
+    'vec2 line(float u){ float k=sin(3.14159*u); return vec2(mix(112.,uLine,u),918.+(a.z-.5)*4.+k*(a.y-.25)*6.*sin(u*10.+a.w*6.3-uT*1.5)); }',
     'vec2 path(float u,vec3 w){ vec2 p=vec2(0.); if(w.x>.001) p+=w.x*ribbon(u); if(w.y>.001) p+=w.y*curtain(u); if(w.z>.001) p+=w.z*line(u); return p; }',
     'void main(){',
     '  float u=along.x; vec3 w=weights(u); vec2 p=path(u,w), d=path(u+.004,weights(u+.004))-p, t=normalize(d+vec2(1e-4,0.)), n=vec2(-t.y,t.x);',
@@ -69,12 +72,20 @@
     '  float e=p.x-curve(p.y), mask=smoothstep(-2.,3.,e);',
     '  vec3 rest=night*1.15+vec3(.15,.085,.075)*bell((p-vec2(1420.,470.))/vec2(620.,470.));',
     '  float e1=edge(p,uCover), e2=edge(p,uReveal), covered=(uCover>=1.?1.:smoothstep(-6.,6.,e1))*(uReveal<=0.?1.:uReveal>=1.?0.:1.-smoothstep(-6.,6.,e2));',
-    '  float low=smoothstep(mix(.52,.42,uPlay),1.,y)*uFoot*.88, dim=1.-.52*exp(-max(e,0.)/90.)*(1.-uPlay);',
+    '  float low=smoothstep(mix(.52,.42,uPlay),1.,y)*uFoot*.88*(1.-uWide), dim=1.-.52*exp(-max(e,0.)/90.)*(1.-uPlay);',
     '  vec3 c=vec3(.022,.022,.058)*low*dim; float a=1.-(1.-low)*dim;',
     '  c=mix(c,rest,covered); a=mix(a,1.,covered);',
     '  float glow=(uCover<1.&&uCover>0.?exp(-abs(e1)/9.):0.)+(uReveal<1.&&uReveal>0.?exp(-abs(e2)/9.):0.); c+=vec3(1.,.62,.48)*glow*.75; a=min(1.,a+glow*.75);',
     '  vec2 q=(p-vec2(960.,540.))/vec2(1500.,980.); vec3 r=night*(1.-dot(q,q)*.38);',
-    '  c=mix(r,c,mask); a=mix(1.,a,mask);',
+    '  mask=mix(mask,1.,uPlay); c=mix(r,c,mask); a=mix(1.,a,mask);',
+    '  if(uWide>.001){',
+    '    vec2 z=abs(p-vec2(1468.,383.))-vec2(343.,182.);',
+    '    float dist=length(max(z,0.))+min(max(z.x,z.y),0.)-25.;',
+    '    float matte=smoothstep(-1.5,1.5,dist)*smoothstep(0.,1.,uWide);',
+    '    vec3 ink=vec3(.039,.042,.092)+vec3(.045,.044,.094)*bell((p-vec2(880.,510.))/vec2(950.,720.));',
+    '    ink+=vec3(.15,.085,.075)*(.74*bell((p-vec2(1250.,300.))/vec2(525.,640.))+.55*exp(-abs(dist)*.014));',
+    '    c=mix(c,ink,matte); a=mix(a,1.,matte);',
+    '  }',
     '  gl_FragColor=vec4(clamp(c+(hash(gl_FragCoord.xy+fract(uT)*91.)-.5)*.010*a,0.,1.),a);',
     '}',
   ].join('\n');
@@ -125,7 +136,7 @@
     function send(x, f) {
       gl.useProgram(x.p);
       for (var k in x.at) {
-        var v = f[k];
+        var v = k === 'uWide' ? f.uWide || 0 : f[k];
         if (k === 'uRes') gl.uniform2f(x.at[k], canvas.width, canvas.height);
         else if (k === 'uDense') gl.uniform1f(x.at[k], 460 / LEVELS[level].threads);
         else if (k === 'uSoft') gl.uniform1f(x.at[k], 1080 / canvas.height);

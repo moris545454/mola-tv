@@ -1,7 +1,7 @@
 // Mola TV for LG (webOS), Samsung (Tizen) and browsers: state, player, remote, touch and pages.
 (function () {
   'use strict';
-  var VERSION = '0.13.8', $ = function (id) { return document.getElementById(id); };
+  var VERSION = '0.13.9', $ = function (id) { return document.getElementById(id); };
   function keep(key, value) { try { if (value === undefined) return JSON.parse(localStorage.getItem('mola.' + key)); localStorage.setItem('mola.' + key, JSON.stringify(value)); } catch (e) { return null; } }
   var O = keep('options') || {}, TR = O.language ? O.language === 'tr' : /^tr/i.test(navigator.language || 'tr'), LOCALE = TR ? 'tr' : O.language ? 'en-GB' : [];
   var T = TR ? {
@@ -197,13 +197,15 @@
     else if (k === 'back' || k === 'left' || k === 'menu') closeMenu();
   }
 
+  var totals = Object.create(null);
   function collect() {
+    totals = Object.create(null);
     var seen = {}, before = playing && keyOf(playing);
     channels = []; groups = []; cache = {};
     chosenSources().forEach(function (s) {
       ((loaded[s.id] || {}).channels || []).forEach(function (c) {
         if (blocked('l/', c.group)) return;
-        c.source = s.id; channels.push(c);
+        c.source = s.id; channels.push(c); totals[c.group] = (totals[c.group] || 0) + 1;
         if (c.group && !seen[c.group]) { seen[c.group] = 1; groups.push(c.group); }
       });
     });
@@ -425,10 +427,17 @@
     if (next === 'list' && !channels.length && hasFilms()) next = 'cinema';
     mode = next; gust = 1; inShelves = false; panel = false; menu = null; carried = ''; health.close();
     if (next === 'cinema') { if (from !== 'cinema') park(); cinema.enter(what); } else if (next !== 'sources' && next !== 'settings' && ready && list.length && (!playing || state === 'off')) { if (playing) { tries = 0; form = 0; open(); } else tune(list[at], 1, true); }
-    if (next === 'full') wake();
+    if (next === 'full') {
+      // The preview may belong to another group while the viewer browses.
+      if (wide() && playing && (!list[at] || keyOf(list[at]) !== keyOf(playing))) {
+        shelf = { kind: 'all' }; filter(keyOf(playing)); alignShelf();
+      }
+      wake();
+    }
     if (next === 'sources') openSources(); else $('sources').hidden = true;
     if (next === 'settings') settings.enter(what);
-    if (next === 'list') return toShelves();
+    if (next === 'list' && !(wide() && from === 'full')) return toShelves();
+    if (next === 'list') alignShelf();
     show();
   }
   function choose(i) {
@@ -440,7 +449,7 @@
       if (s.kind === 'src') return go('sources');
       if (s.kind === 'set') return go('settings');
       if (s.kind === 'film' || s.kind === 'show') return go('cinema', s.kind === 'film' ? 'f' : 's');
-      shelf = s; inShelves = false; filter(playing && keyOf(playing));
+      keepAll = s.kind === 'all'; shelf = s; inShelves = false; filter(playing && keyOf(playing));
       // The name beside the silk is always the channel in the picture
       if (list.length && !(playing && keyOf(playing) === keyOf(list[at]))) tune(list[at], 1, true);
       return;
@@ -448,7 +457,24 @@
     if (i === at && playing && keyOf(playing) === keyOf(list[i])) { if (state === 'failed') { tries = 0; form = 0; open(); } else go('full'); return; }
     var d = i >= at ? 1 : -1; at = i; tune(list[i], d, true);
   }
+  var keepAll = false;
+  function wide() { return !tall && (isTv || !small); }
+  function alignShelf() {
+    shelfAt = 0;
+    shelves().forEach(function (s, i) { if (shelf.kind === s.kind && shelf.name === s.name) shelfAt = i; });
+  }
+  function previewGroup() {
+    var s = shelves()[shelfAt];
+    if (wide() && s && /^(group|all|fav|recent|folder)$/.test(s.kind)) {
+      shelf = s;
+      return filter(playing && keyOf(playing));
+    }
+    show();
+  }
   function toShelves() {
+    if (wide() && mode === 'list' && (shelf.kind !== 'all' || keepAll)) {
+      inShelves = true; alignShelf(); return show();
+    }
     inShelves = true;
     var all = shelves(), group = playing && playing.group || '', match = -1, first = -1;
     all.forEach(function (s, i) {
@@ -457,13 +483,13 @@
       if (shelf.kind !== 'all' && s.kind === shelf.kind && s.name === shelf.name) match = i;
     });
     shelfAt = match >= 0 ? match : first >= 0 ? first : 0;
-    gust = .6; show();
+    gust = .6; previewGroup();
   }
   function begin() { go(!has() ? 'sources' : O.starts && playing ? 'full' : 'list'); }
   function quit() { if (isTizen) try { tizen.application.getCurrentApplication().exit(); } catch (e) { /* stays */ } else if (isTv) window.close(); }
 
   function move(d) {
-    if (inShelves) { var n = Math.max(0, Math.min(shelves().length - 1, shelfAt + d)); if (n !== shelfAt) { shelfAt = n; gust = Math.max(gust, .4); show(); } }
+    if (inShelves) { var n = Math.max(0, Math.min(shelves().length - 1, shelfAt + d)); if (n !== shelfAt) { shelfAt = n; gust = Math.max(gust, .4); previewGroup(); } }
     else if (list.length) { var m = Math.max(0, Math.min(list.length - 1, at + d)); if (m !== at) { at = m; tune(list[m], d); } }
   }
 
@@ -492,7 +518,7 @@
       digitsTimer = setTimeout(function () {
         var c = channels[parseInt(digits, 10) - 1]; digits = ''; $('number').className = '';
         if (!c) return;
-        if (list.indexOf(c) < 0) { shelf = { kind: 'all' }; query = ''; filter(keyOf(c)); }
+        if (list.indexOf(c) < 0) { shelf = { kind: 'all' }; query = ''; filter(keyOf(c)); alignShelf(); }
         at = list.indexOf(c); tune(c, 1, true); if (mode === 'full') wake();
       }, 1300);
       return;
@@ -566,7 +592,12 @@
     else if (panel) { panel = false; show(); } else wake();
   });
   var wheelAt = 0;
-  $('stage').addEventListener('wheel', function (e) { if (mode !== 'list' || tall || Date.now() - wheelAt < 70) return; wheelAt = Date.now(); idleAt = wheelAt; if (menu || carried) menuKey(e.deltaY > 0 ? 'down' : 'up'); else move(e.deltaY > 0 ? 1 : -1); });
+  $('stage').addEventListener('wheel', function (e) { if (mode !== 'list' || tall || Date.now() - wheelAt < 70) return;
+    if (wide() && !menu && !carried) {
+      if ($('groupColumn').contains(e.target)) inShelves = true;
+      if ($('channelColumn').contains(e.target)) { inShelves = false; alignShelf(); }
+    }
+    wheelAt = Date.now(); idleAt = wheelAt; if (menu || carried) menuKey(e.deltaY > 0 ? 'down' : 'up'); else move(e.deltaY > 0 ? 1 : -1); });
   // The names follow the finger; a press that hardly moves is a choice
   var drag = null, dragged = 0;
   $('names').addEventListener('touchstart', function (e) { drag = carried ? null : { y: e.touches[0].clientY, from: menu ? menuAt : inShelves ? shelfAt : at, to: null }; dragged = 0; });
@@ -681,18 +712,88 @@
 
   function flag(id, yes) { var el = $(id); if (yes) el.classList.add('on'); else el.classList.remove('on'); }
   var chipMark = '';
+  // Keep the focused category independent of the decoder. Only visible rows need DOM nodes.
+  function liveRows(box, items, focus, categories) {
+    var first = Math.max(0, Math.min(focus - 4, items.length - 9)), end = Math.min(items.length, first + 9);
+    var active = categories === inShelves;
+    for (var i = first; i < end; i++) {
+      var item = items[i], el = box.children[i - first];
+      if (!el) {
+        el = document.createElement('button');
+        el.innerHTML = '<b></b><span></span><small></small>';
+        el.tabIndex = -1; el.setAttribute('role','option'); el.className = 'liveRow';
+        el.onclick = livePick; box.appendChild(el);
+      }
+      el.i = i; el.categories = categories;
+      var selected = i === focus, airing = !categories && playing && keyOf(playing) === keyOf(item);
+      var count = item.kind === 'group' ? totals[item.name] : item.kind === 'all' ? channels.length : item.kind === 'fav' ? book.keys.length : item.kind === 'recent' ? recent.length : '';
+      var title = categories ? item.title : item.name;
+      var programme = !categories && look() === 'details' && on(item);
+      el.className = 'liveRow' + (selected && active ? ' focused' : '') + (selected && categories ? ' marked' : '') + (airing ? ' airing' : '');
+      el.setAttribute('aria-selected', selected && active);
+      el.style.opacity = Math.max(.58, 1 - .075 * Math.max(0, Math.abs(i - focus) - 2));
+      el.children[0].textContent = categories ? '' : item.number;
+      el.children[1].textContent = title;
+      if (programme && programme.title) {
+        var sub = document.createElement('em'); sub.textContent = programme.title; el.children[1].appendChild(sub);
+      }
+      el.children[2].textContent = categories ? count : (isMine(keyOf(item)) ? '★ ' : '') + (airing ? '▸' : '');
+    }
+    while (box.children.length > end - first) box.removeChild(box.lastChild);
+  }
+  function livePick() {
+    heard(); idleAt = Date.now();
+    if (swallow) { swallow = false; return; }
+    if (carried) { carried = ''; return show(); }
+    inShelves = this.categories;
+    if (!inShelves) alignShelf();
+    choose(this.i);
+  }
+  holdable($('liveDesk'), function (el) {
+    var row = holder(el, 'liveRow');
+    if (!row || menu || carried) return false;
+    if (row.categories) {
+      var s = shelves()[row.i]; if (!s || s.kind !== 'folder') return false;
+      inShelves = true; shelfAt = row.i; shelfMenu(s.name);
+    } else {
+      inShelves = false; alignShelf(); at = row.i; channelMenu(list[at]);
+    }
+    return true;
+  });
+  function liveDesk() {
+    var all = shelves();
+    shelfAt = Math.min(all.length - 1, shelfAt);
+    $('liveHeading').textContent = TR ? 'Canlı TV' : 'Live TV';
+    $('liveCount').textContent = channels.length + ' ' + T.channels;
+    $('groupTitle').textContent = TR ? 'KATEGORİLER' : 'CATEGORIES';
+    $('channelTitle').textContent = TR ? 'KANALLAR' : 'CHANNELS';
+    $('livePosition').textContent = list.length ? (at + 1) + ' / ' + list.length : '';
+    $('liveHelp').textContent = carried ? T.hintcarry : inShelves ? (TR ? '↑ ↓   Gezin       OK   Aç       →   Seç' : '↑ ↓   Browse       OK   Open       →   Select') : (TR ? '←   Kategoriler       OK   Tam ekran       OK basılı   Seçenekler' : '←   Categories       OK   Full screen       Hold OK   Options');
+    liveRows($('liveGroups'), all, shelfAt, true);
+    liveRows($('liveChannels'), list, at, false);
+  }
   function show() {
     var isList = mode === 'list' && !tall, c = playing || list[at], now = new Date(), h = hourNow();
     body.classList[isList ? 'add' : 'remove']('list'); body.classList[tall ? 'add' : 'remove']('tall'); body.classList[small ? 'add' : 'remove']('small'); body.classList[touch ? 'add' : 'remove']('touch'); body.classList[mode === 'cinema' ? 'add' : 'remove']('cinema');
-    flag('hello', mode === 'hello' && !tall); flag('browse', isList); flag('info', isList && !!c && !inShelves && !menu); body.classList[carried ? 'add' : 'remove']('carry'); flag('panel', panel && state !== 'failed' && !!playing && (mode === 'full' || (tall && mode !== 'cinema'))); flag('clock', isList || (mode === 'full' && panel));
+    flag('hello', mode === 'hello' && !tall); flag('browse', isList && (!wide() || menu)); flag('info', isList && !!c && (wide() || !inShelves) && !menu); body.classList[carried ? 'add' : 'remove']('carry'); flag('panel', panel && state !== 'failed' && !!playing && (mode === 'full' || (tall && mode !== 'cinema'))); flag('clock', isList || (mode === 'full' && panel));
     $('greeting').textContent = T.hello[h < 5 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3]; $('bigclock').textContent = $('clock').textContent = hours(now);
     $('date').textContent = now.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', timeZone: O.zone || undefined });
   $('shelf').textContent = menu ? menu.title : inShelves ? (TR ? 'Kanal kategorileri' : 'Channel categories') : shelfTitle(); $('shelf').style.display = ''; if (inShelves && touch && !menu) $('shelf').textContent = T.back;
     $('hint').textContent = menu ? T.hintmenu : carried ? T.hintcarry : inShelves ? T.hintgroups : (hasFilms() ? T.hintfilms : T.hint) + T.hinthold;
-    if (isList && !drag) names(menu ? menuAt : inShelves ? shelfAt : at);
+    var split = isList && wide();
+    body.classList[split ? 'add' : 'remove']('split');
+    body.classList[split && !menu ? 'add' : 'remove']('liveDesk');
+    if (split && !menu) liveDesk();
+    else if (isList && !drag) names(menu ? menuAt : inShelves ? shelfAt : at);
     var line = 1;
     if (c) {
-      if (isList) fill($('info'), c);
+      if (isList) {
+        fill($('info'), c);
+        if (split && playing && state === 'playing') {
+          var labelNode = $('info').querySelector('.label');
+          labelNode.textContent = '●  ' + (video.paused ? T.paused : T.live) + '    ' + labelNode.textContent;
+        }
+      }
       if (tall) fill($('now'), c);
       var p = fill($('panel'), c); if (p) line = (Date.now() - p.from) / (p.to - p.from);
     }
@@ -818,7 +919,7 @@
 
   // ---- the silk
 
-  var f = { uT: 0, uGust: 0, uShift: 1250, uFast: [1, 0, 0], uSlow: [1, 0, 0], uIntro: 0, uPanel: 0, uLine: 1808, uPlay: 0, uCover: 1, uReveal: 0, uSide: 1, uFoot: 0 };
+  var f = { uWide: 0, uT: 0, uGust: 0, uShift: 1250, uFast: [1, 0, 0], uSlow: [1, 0, 0], uIntro: 0, uPanel: 0, uLine: 1808, uPlay: 0, uCover: 1, uReveal: 0, uSide: 1, uFoot: 0 };
   var gust = 0, cover = 1, reveal = 0, intro = 0, silk = null, last = 0, idle = false, slow = 0, frames = -30, rem = 10, seconds = 0;
   var smooth = function (v) { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }, out = function (v) { v = 1 - Math.max(0, Math.min(1, v)); return 1 - v * v * v; };
   function step(now) {
@@ -830,6 +931,7 @@
     var follow = function (v, to, k) { return to + (v - to) * Math.exp(-dt * k); };
     f.uT += dt; gust = follow(gust, 0, 2.2); f.uGust = gust; intro = Math.min(1, intro + dt / 2.2); f.uIntro = out(intro * 1.3); waited += dt;
     for (var i = 0; i < 3; i++) { f.uFast[i] = follow(f.uFast[i], i === shape ? 1 : 0, 5.2); f.uSlow[i] = follow(f.uSlow[i], i === shape ? 1 : 0, 2.9); }
+    f.uWide = follow(f.uWide, mode === 'list' && wide() ? 1 : 0, 7);
     f.uShift = follow(f.uShift, [1250, -230, -1420][shape], 3.3);
     f.uPanel = follow(f.uPanel, shape === 2 && panel && !tall && f.uSlow[2] > .8 ? 1 : 0, 6);
     f.uFoot = Math.max(smooth(f.uFast[1]), f.uPanel); f.uPlay = smooth(f.uFast[2]);
@@ -857,7 +959,7 @@
 
   // Channels that were watched for a few seconds; the newest first
   var noted = null, noting = null;
-  function note(c) { var k = keyOf(c), i = recent.indexOf(k); noted = c; if (i >= 0) recent.splice(i, 1); recent.unshift(k); recent = recent.slice(0, 30); keep('recent', recent); chipMark = ''; if (mode !== 'settings') show(); }
+  function note(c) { var k = keyOf(c), i = recent.indexOf(k); noted = c; if (!recent.length && mode === "list" && shelves()[shelfAt] && !/^(all|fav|folder)$/.test(shelves()[shelfAt].kind)) shelfAt++; if (i >= 0) recent.splice(i, 1); recent.unshift(k); recent = recent.slice(0, 30); keep('recent', recent); chipMark = ''; if (mode !== 'settings') show(); }
 
   function measure() {
     var w = innerWidth, h = innerHeight;
@@ -922,7 +1024,7 @@
 
   $('search').placeholder = T.search; $('search').setAttribute('aria-label', T.search); $('opensources').setAttribute('aria-label', T.src); $('opensettings').setAttribute('aria-label', T.setname);
   try { silk = window.makeSilk($('silk'), Math.max(keep('level') || 0, isTv || touch ? 1 : 0)); } catch (e) { if (window.console) console.error(e); }
-  if (!silk) $('silk').style.background = 'linear-gradient(90deg,#0a0b1e 34%,rgba(10,11,30,0) 48%)';
+  if (!silk) body.classList.add('noSilk');
   window.addEventListener('resize', measure); measure(); requestAnimationFrame(step);
   // The stored lists first, so that the picture is there at once; fresh ones follow
   Promise.all(sources.map(function (s) { return stored('readonly', function (o) { return o.get(s.id); }).then(function (r) { if (r) loaded[s.id] = r.titles || r.account || accountOf(s) ? r : Lists.again(r); }); })).then(function () {

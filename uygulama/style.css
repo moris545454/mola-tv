@@ -400,3 +400,40 @@ body.small .name.detail{font-size:16px;left:12px;height:52px;top:-26px;width:25v
 body.small .detail small{font-size:13px}
 body.small .detail b{min-width:26px;padding-right:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Landscape TV. Geometry follows the 1920 x 1080 silk canvas. */
+#liveDesk,#previewEdge{display:none}
+body.split #video{transform:translate(26.45833%,-14.53704%) scale(.383333);-webkit-transform:translate(26.45833%,-14.53704%) scale(.383333)}
+body.split #clock{top:5%;right:4.375%;font-size:4.4rem}
+body.split #info{left:57.29%;right:4.375%;top:60%;bottom:auto}
+body.split #info .label{font-size:2.8rem}
+body.split #info .title{font-size:5.7rem;margin:1.6rem 0 2rem}
+body.split #info .next{margin-top:3rem}
+body.split #status{left:57.29%;right:4.375%;top:33%;font-size:3.2rem}
+body.split #status small{font-size:2.5rem}
+body.split #previewEdge{display:block;position:absolute;left:57.29167%;top:16.2963%;width:38.33333%;height:38.33333%;border-radius:2.5rem;box-shadow:0 0 0 .35rem #c88d77,0 0 3rem rgba(243,189,164,.3);pointer-events:none;animation:edgeLight 6s ease-in-out infinite}
+@keyframes edgeLight{0%,100%{box-shadow:0 0 0 .3rem #976b62,-.25rem -.35rem .35rem .2rem #f3bda4}33%{box-shadow:0 0 0 .3rem #986f67,.35rem 0 .4rem .24rem #f8d2ba}66%{box-shadow:0 0 0 .3rem #8f6157,0 .35rem .4rem .2rem #f3bda4}}
+body.liveDesk #liveDesk{display:block;position:absolute;left:0;top:0;width:49%;height:100%;animation:deskIn .36s ease-out}
+@keyframes deskIn{from{opacity:0;transform:translateX(-2rem)}to{opacity:1;transform:none}}
+#liveDesk h1{position:absolute;left:8.4rem;top:4.8%;font-size:5.3rem}
+#liveDesk h1:before{content:'◉';color:#f3bda4;font-size:4.5rem;margin-right:2rem}
+#liveDesk h1 small{color:#c3c0d2;font-size:2.8rem;font-weight:500;border-left:.16rem solid #50495d;padding-left:2.7rem;margin-left:3rem;vertical-align:middle}
+#liveDesk h2{color:#f3bda4;font-size:2.2rem;letter-spacing:.3rem;margin-bottom:2rem}
+#livePosition{float:right;letter-spacing:0;font-size:2.3rem;color:#c3c0d2}
+#groupColumn,#channelColumn{position:absolute;top:15.5%;height:71%}
+#groupColumn{left:8.9%;width:37%;border-right:.16rem solid rgba(220,215,241,.22);padding-right:3rem}
+#channelColumn{left:50.3%;width:47%}
+.liveRow{position:relative;display:-webkit-flex;display:flex;width:100%;height:8.1rem;-webkit-align-items:center;align-items:center;text-align:left;color:#c3c0d2;font-size:3.2rem;font-weight:500;transition:opacity .2s,color .2s}
+.liveRow b{width:5.6rem;font-size:2.3rem;text-align:right;margin-right:2rem;color:#aaa9c1}
+#liveGroups b{display:none}
+.liveRow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;-webkit-flex:1;flex:1;transition:font-size .22s}
+.liveRow em{display:block;overflow:hidden;text-overflow:ellipsis;font-size:2.1rem;font-style:normal;color:#b9b4ce}
+.liveRow small{font-size:2.4rem;margin-left:1rem}
+.liveRow.focused,.liveRow.airing{color:white}
+.liveRow.focused{font-size:4rem;font-weight:800}
+.liveRow.focused:before{content:'';position:absolute;left:-2.2rem;top:1.5rem;width:.6rem;height:5.1rem;border-radius:.3rem;background:#f3bda4;box-shadow:0 0 2rem #bd7867}
+.liveRow.marked,.liveRow.airing small,.liveRow.focused b,.liveRow.airing b{color:#f3bda4}
+#liveHelp{position:absolute;bottom:4%;left:8.9%;width:88%;white-space:pre;color:#c3c0d2;font-size:2.35rem}
+body.noSilk.list #silk{background:linear-gradient(90deg,#0a0b1e 34%,rgba(10,11,30,0) 48%)}
+body.noSilk.split #silk{background:linear-gradient(90deg,#0a0b1e 46%,#443148 52%,transparent 57%)}
+body.noSilk.split #video{border-radius:6rem}

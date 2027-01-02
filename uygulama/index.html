@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="icon" href="icon-80.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=0139">
 </head>
 <body>
 <div id="stage">
@@ -21,6 +21,13 @@
   <section id="hello"><p id="greeting"></p><h1 id="bigclock"></h1><p id="date"></p></section>
   <p id="clock"></p>
   <p id="status" role="status"></p>
+  <div id="previewEdge" aria-hidden="true"></div>
+  <div id="liveDesk">
+    <h1><span id="liveHeading"></span><small id="liveCount"></small></h1>
+    <div id="groupColumn"><h2 id="groupTitle"></h2><div id="liveGroups" role="listbox"></div></div>
+    <div id="channelColumn"><h2><span id="channelTitle"></span><small id="livePosition"></small></h2><div id="liveChannels" role="listbox"></div></div>
+    <p id="liveHelp"></p>
+  </div>
   <section id="browse">
     <button id="shelf" class="pill"></button>
     <div id="names" role="listbox" tabindex="-1"></div>
@@ -120,11 +127,11 @@
   </div>
 </section>
 <script src="lists.js"></script>
-<script src="silk.js"></script>
+<script src="silk.js?v=0139"></script>
 <script src="cinema.js"></script>
 <script src="settings.js"></script>
 <script src="health.js"></script>
-<script src="ornek.js"></script>
-<script src="app.js"></script>
+<script src='ornek.js'></script>
+<script src='app.js?v=0139'></script>
 </body>
 </html>
