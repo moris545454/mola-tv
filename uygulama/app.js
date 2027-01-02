@@ -1,7 +1,7 @@
 // Mola TV for LG (webOS), Samsung (Tizen) and browsers: state, player, remote, touch and pages.
 (function () {
   'use strict';
-  var VERSION = '0.13.7', $ = function (id) { return document.getElementById(id); };
+  var VERSION = '0.13.8', $ = function (id) { return document.getElementById(id); };
   function keep(key, value) { try { if (value === undefined) return JSON.parse(localStorage.getItem('mola.' + key)); localStorage.setItem('mola.' + key, JSON.stringify(value)); } catch (e) { return null; } }
   var O = keep('options') || {}, TR = O.language ? O.language === 'tr' : /^tr/i.test(navigator.language || 'tr'), LOCALE = TR ? 'tr' : O.language ? 'en-GB' : [];
   var T = TR ? {
